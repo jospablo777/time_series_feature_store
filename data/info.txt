@@ -1,1 +1,1 @@
-Here are stored the DuckDB databases (.duckdb).
+Here are stored the DuckDB databases (.duckdb), and other relevant data sources.

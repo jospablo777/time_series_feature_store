@@ -1,4 +1,5 @@
 from pathlib import Path
+import duckdb
 
 def read_text_file_as_docstring(path: str) -> str:
     """
@@ -16,3 +17,20 @@ def read_text_file_as_docstring(path: str) -> str:
         raise FileNotFoundError(f"File not found: {file_path}")
 
     return file_path.read_text(encoding='utf-8')
+
+def run_duckdb_query(query: str, db_path: str = "data/iowa_liquor.duckdb"):
+    """
+    Execute a SQL query string on a DuckDB database and return the result as a DataFrame.
+    
+    Args:
+        query (str): SQL query string to execute.
+        db_path (str): Path to the DuckDB database file.
+    Returns:
+        pandas.DataFrame: The result of the query.
+    """
+    conn = duckdb.connect(db_path)
+    try:
+        result_df = conn.sql(query).df()
+    finally:
+        conn.close()
+    return result_df
