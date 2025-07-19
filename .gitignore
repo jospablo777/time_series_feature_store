@@ -237,3 +237,11 @@ DO_NOT_COMMIT
 # DuckDB databases
 *.duckdb
 *.duckdb.wal
+
+# -------------------------
+# Data
+*.db
+
+# -------------------------
+# Others
+.ssh_tunnel/
