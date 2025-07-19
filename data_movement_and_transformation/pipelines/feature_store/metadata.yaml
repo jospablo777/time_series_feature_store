@@ -28,7 +28,7 @@ blocks:
   language: python
   name: export_to_parquet_monthly_basics
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -56,5 +56,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: feature_store
-variables_dir: /home/jose-p/.mage_data/time_series_feature_store
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []

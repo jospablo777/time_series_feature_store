@@ -1,3 +1,9 @@
+# Make `utils` available
+import sys
+import os
+sys.path.append(os.path.abspath('../'))
+
+# Custom utils
 from utils.helpers import read_text_file_as_docstring, run_duckdb_query
 import duckdb
 if 'data_loader' not in globals():
@@ -15,7 +21,7 @@ def load_data(*args, **kwargs):
         Anything (e.g. data frame, dictionary, array, int, str, etc.)
     """
     query = read_text_file_as_docstring('sql/monthly_basic_metrics.sql')
-    monthly_data = run_duckdb_query(query)
+    monthly_data = run_duckdb_query(query=query, db_path='../data/iowa_liquor.duckdb')
 
     return monthly_data
 
