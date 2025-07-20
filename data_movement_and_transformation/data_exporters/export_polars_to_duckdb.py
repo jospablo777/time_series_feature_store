@@ -13,7 +13,7 @@ def insert_data_in_table(data, *args, **kwargs):
 
     """
     # Connect to DuckDB database
-    conn = duckdb.connect("data/iowa_liquor.duckdb")
+    conn = duckdb.connect("../data/iowa_liquor.duckdb")
 
     # Try to insert the data into the table
     try:

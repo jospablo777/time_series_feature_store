@@ -15,7 +15,7 @@ def check_last_year(*args, **kwargs):
     Returns:
         last_year (int): year of the latest record in our local database.
     """
-    conn = duckdb.connect("data/iowa_liquor.duckdb")
+    conn = duckdb.connect("../data/iowa_liquor.duckdb")
     
     try:
         result = conn.execute("""

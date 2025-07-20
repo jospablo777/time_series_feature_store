@@ -209,5 +209,5 @@ uuid: socrata_iowa_liquor_pipeline
 variables:
   DATASET_ID: m3tr-qhgy
   DOMAIN: data.iowa.gov
-variables_dir: /home/jose-p/.mage_data/time_series_feature_store
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []

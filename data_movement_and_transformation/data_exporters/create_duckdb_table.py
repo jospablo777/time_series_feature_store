@@ -60,7 +60,7 @@ def export_data(data, *args, **kwargs):
     """
     # Create a connection to a file called 'data/iowa_liquor.duckdb'
     # If the file doesn't exist it should create it
-    conn = duckdb.connect("data/iowa_liquor.duckdb")
+    conn = duckdb.connect("../data/iowa_liquor.duckdb")
     # Create a table
     conn.sql(create_table_query)
     # Explicitly close the connection
@@ -82,4 +82,4 @@ def db_exist(*args) -> None:
     """
     Test there is a .duckdb file.
     """
-    assert os.path.exists("data/iowa_liquor.duckdb"), "The database file doesnt exist"
+    assert os.path.exists("../data/iowa_liquor.duckdb"), "The database file doesnt exist"
