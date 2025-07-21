@@ -1,15 +1,11 @@
-# Make `utils` available
-import sys
-import os
-sys.path.append(os.path.abspath('../'))
-
-# Custom utils
-from utils.helpers import read_text_file_as_docstring, run_duckdb_query
 import duckdb
 if 'data_loader' not in globals():
     from mage_ai.data_preparation.decorators import data_loader
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
+
+# Custom utils
+from utils.helpers import read_text_file_as_docstring, run_duckdb_query
 
 
 @data_loader

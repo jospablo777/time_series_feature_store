@@ -473,6 +473,7 @@ dependencies = [
     { name = "pycatch22" },
     { name = "tsfel" },
     { name = "tsfresh" },
+    { name = "tsfs-utils" },
 ]
 
 [package.metadata]
@@ -482,6 +483,7 @@ requires-dist = [
     { name = "pycatch22", specifier = ">=0.4.5" },
     { name = "tsfel", specifier = ">=0.1.9" },
     { name = "tsfresh", specifier = ">=0.21.0" },
+    { name = "tsfs-utils", editable = "../utils" },
 ]
 
 [[package]]
@@ -2998,6 +3000,11 @@ sdist = { url = "https://files.pythonhosted.org/packages/5c/cb/b2e377e945f2a6dbf
 wheels = [
     { url = "https://files.pythonhosted.org/packages/83/bb/987ae7320d31b2c1c1135d8809a59c329c35553fa2f597fc9a4052ce8a27/tsfresh-0.21.0-py2.py3-none-any.whl", hash = "sha256:950b20dc1c5f244b55e9e5cc4cd72b364c4ba8376005622d9c1fd28e434b1350", size = 96040, upload-time = "2025-02-16T16:10:09.917Z" },
 ]
+
+[[package]]
+name = "tsfs-utils"
+version = "0.1.0"
+source = { editable = "../utils" }
 
 [[package]]
 name = "typer"
