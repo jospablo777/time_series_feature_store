@@ -214,7 +214,7 @@ wheels = [
 
 [[package]]
 name = "feast"
-version = "0.50.0"
+version = "0.51.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bigtree" },
@@ -248,9 +248,9 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
     { name = "uvicorn-worker" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/a1/09/a04b46aee40214a2ade8e803e1c5eb79de23f326b0baedf6899cfaf5d54e/feast-0.50.0.tar.gz", hash = "sha256:5ec29d949df13a82e530008291dc0932fe10960ea0ddda0431eb4ee64c950dd2", size = 5872761, upload-time = "2025-07-01T14:55:42.49Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/01/33/c466400d20870f8f479e6088e6db3604cf04105b82e2fc0b46cdbd265295/feast-0.51.0.tar.gz", hash = "sha256:ce2feea48473a2dc9a68b0042dc1db2f728558fb9b21c0997abd34b312805d36", size = 6002857, upload-time = "2025-07-21T21:03:09.386Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/c6/d1/c13e0f4776bbafb421a7e110a6dbe5d442bf00c8a787a1560fa3ddc85cf5/feast-0.50.0-py2.py3-none-any.whl", hash = "sha256:15bcb17f68052ca59d1cb8d139f05f1292778bc89e79674fb13df7840c358053", size = 7337887, upload-time = "2025-07-01T14:55:39.939Z" },
+    { url = "https://files.pythonhosted.org/packages/59/75/42a2b23f934382850748eba1085ea588d9b0f8df2458a18c3b1f0081b427/feast-0.51.0-py2.py3-none-any.whl", hash = "sha256:944005316f379fcc04e1510740dfd9afcc20c855004cd4466ce3450309821df8", size = 7476559, upload-time = "2025-07-21T21:03:06.35Z" },
 ]
 
 [[package]]
@@ -266,7 +266,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "duckdb", specifier = ">=1.3.2" },
-    { name = "feast", specifier = ">=0.50.0" },
+    { name = "feast", specifier = ">=0.51" },
     { name = "tsfs-utils", editable = "../utils" },
 ]
 
