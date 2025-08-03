@@ -15,8 +15,13 @@ def merge_lists(series):
 @data_loader
 def load_data_from_api(latest_year: int | None = None, *args, **kwargs):
     """
-    Template for loading data from API
+    Here we are getting the data from the Nager API for holidays:
+    https://date.nager.at/
     """
+    # Handles the case in which the upstream block sends a None, which arrives as an empty list
+    if isinstance(latest_year, list):
+        latest_year = latest_year[0] if latest_year else None
+    
     current_year = date.today().year
 
     if latest_year is None:
@@ -34,8 +39,14 @@ def load_data_from_api(latest_year: int | None = None, *args, **kwargs):
 
     url = f'https://date.nager.at/api/v3/PublicHolidays/{year}/US'
     response = requests.get(url)
+    response.raise_for_status() # If an error occurs in the call, this will let us know
 
     df = pd.read_json(io.StringIO(response.text))
+
+    # Tidy & enforce schema
+    df["startDate"] = pd.to_datetime(df["startDate"], errors="coerce")
+    df["endDate"]   = pd.to_datetime(df["endDate"],   errors="coerce")
+    df["bridgeDays"] = df["bridgeDays"].apply(_ensure_list)
     df["date"] = pd.to_datetime(df["date"])
 
     # Deduplicate
