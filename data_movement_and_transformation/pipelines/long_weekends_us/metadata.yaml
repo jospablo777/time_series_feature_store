@@ -1,0 +1,84 @@
+blocks:
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_path: data_loaders/check_latest_long_weekend_data.py
+    file_source:
+      path: data_loaders/check_latest_long_weekend_data.py
+  downstream_blocks:
+  - get_long_weekends_from_api_
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: check_latest_long_weekend_data
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks: []
+  uuid: check_latest_long_weekend_data
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_path: data_loaders/get_long_weekends_from_api_.py
+    file_source:
+      path: data_loaders/get_long_weekends_from_api_.py
+  downstream_blocks:
+  - export_long_weekends
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_long_weekends_from_api_
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks:
+  - check_latest_long_weekend_data
+  uuid: get_long_weekends_from_api_
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_path: data_exporters/export_long_weekends.py
+    file_source:
+      path: data_exporters/export_long_weekends.py
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_long_weekends
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - get_long_weekends_from_api_
+  uuid: export_long_weekends
+cache_block_output_in_memory: false
+callbacks: []
+concurrency_config: {}
+conditionals: []
+created_at: '2025-08-03 21:15:59.855958+00:00'
+data_integration: null
+description: 'We get information about the long weekends in the US using the Nager
+  API: https://date.nager.at/'
+executor_config: {}
+executor_count: 1
+executor_type: null
+extensions: {}
+name: long_weekends_us
+notification_config: {}
+remote_variables_dir: null
+retry_config: {}
+run_pipeline_in_one_process: false
+settings:
+  triggers: null
+spark_config: {}
+tags: []
+type: python
+uuid: long_weekends_us
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+widgets: []

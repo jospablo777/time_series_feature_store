@@ -1,3 +1,4 @@
+from datetime import date
 from utils.helpers import latest_year
 from mage_ai.io.file import FileIO
 if 'data_loader' not in globals():
@@ -23,8 +24,21 @@ def load_data_from_file(*args, **kwargs):
 
 
 @test
-def test_output(output, *args) -> None:
+def test_output(output=None, *args) -> None:
     """
     Template code for testing the output of the block.
     """
-    assert output is not None, 'The output is undefined'
+    if output is None:
+        # Nothing to check: the folder simply wasn’t there
+        return
+    
+    assert isinstance(output, int), "Year should be an int or None"
+
+@test
+def validate_year(output=None, *args) -> None:
+    if output is None:
+        # Nothing to check: the folder simply wasn’t there
+        return
+    
+    current_year = date.today().year
+    assert 1900 <= output <= current_year, f"Returned year {output} looks invalid"
