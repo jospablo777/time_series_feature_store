@@ -1,5 +1,6 @@
 from pathlib import Path
 import duckdb
+import re
 
 def read_text_file_as_docstring(path: str) -> str:
     """
@@ -34,3 +35,22 @@ def run_duckdb_query(query: str, db_path: str = "data/iowa_liquor.duckdb"):
     finally:
         conn.close()
     return result_df
+
+
+
+def latest_year(root: Path | str = "../data/features/holidays") -> int | None:
+    """
+    Scan ../data/features/holidays/ for sub-folders like 'year=1990'
+    and return the newest year found.  Returns None if nothing matches.
+    """
+    root = Path(root).expanduser().resolve()
+    year_pattern = re.compile(r"year=(\d{4})$")
+
+    years = []
+    for p in root.iterdir():
+        if p.is_dir():
+            m = year_pattern.search(p.name)
+            if m:
+                years.append(int(m.group(1)))
+
+    return max(years) if years else None
