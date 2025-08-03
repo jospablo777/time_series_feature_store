@@ -44,6 +44,11 @@ def latest_year(root: Path | str = "../data/features/holidays") -> int | None:
     and return the newest year found.  Returns None if nothing matches.
     """
     root = Path(root).expanduser().resolve()
+
+    # folder missing or not a directory. Return None
+    if not root.is_dir():
+        return None
+
     year_pattern = re.compile(r"year=(\d{4})$")
 
     years = []
