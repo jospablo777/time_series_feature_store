@@ -41,4 +41,4 @@ def validate_year(output=None, *args) -> None:
         return
     
     current_year = date.today().year
-    assert 1900 <= output <= current_year, f"Returned year {output} looks invalid"
+    assert 1900 <= output, f"Returned year {output} looks invalid"

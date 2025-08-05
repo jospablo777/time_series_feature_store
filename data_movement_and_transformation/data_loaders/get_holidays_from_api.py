@@ -7,10 +7,17 @@ if 'data_loader' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-# Helper function
+# ───────────────────────── helpers ──────────────────────────
 def merge_lists(series):
     """Flatten lists, remove None, deduplicate & sort."""
     return sorted({item for sub in series for item in (sub or [])})
+
+def _ensure_list(x):
+    if isinstance(x, list):
+        return x
+    if pd.isna(x):
+        return []
+    return [x]
 
 @data_loader
 def load_data_from_api(latest_year: int | None = None, *args, **kwargs):
@@ -23,66 +30,74 @@ def load_data_from_api(latest_year: int | None = None, *args, **kwargs):
         latest_year = latest_year[0] if latest_year else None
     
     current_year = date.today().year
+    start_year   = 1990 if latest_year is None else latest_year
+    years_to_pull = range(start_year, current_year + 2) 
 
-    if latest_year is None:
-        year = 1990
+    frames = []
+    for yr in years_to_pull:
+        url  = f"https://date.nager.at/api/v3/PublicHolidays/{yr}/US"
+        resp = requests.get(url, timeout=10)
+
+        if resp.status_code == 404:            # API has no data for that year yet
+            print(f"No data for {yr}, skipping.")
+            continue
+
+        resp.raise_for_status()
+
+        df = pd.read_json(io.StringIO(resp.text))
+        df["date"] = pd.to_datetime(df["date"], errors="coerce")
+
+        for col in ("counties", "types"):
+            if col in df.columns:
+                df[col] = df[col].apply(_ensure_list)
+
+        frames.append(df)
+
+    if not frames:
+        return pd.DataFrame()                  # nothing downloaded
     
-    elif latest_year == current_year:
-        print(
-            "The latest year is in our records. "
-            "The info for this year will be overwritten in case the main DB was updated."
-        )
-        year = current_year                      # re-ingest the same year
-
-    else:
-        year = latest_year + 1                   # move on to the next year
-
-    url = f'https://date.nager.at/api/v3/PublicHolidays/{year}/US'
-    response = requests.get(url)
-    response.raise_for_status() # If an error occurs in the call, this will let us know
-
-    df = pd.read_json(io.StringIO(response.text))
-
-    # Tidy & enforce schema
-    df["startDate"] = pd.to_datetime(df["startDate"], errors="coerce")
-    df["endDate"]   = pd.to_datetime(df["endDate"],   errors="coerce")
-    df["bridgeDays"] = df["bridgeDays"].apply(_ensure_list)
-    df["date"] = pd.to_datetime(df["date"])
-
-    # Deduplicate
-    clean = (
-        df.groupby(["date", "name"], as_index=False)        # uniqueness rule
-        .agg({
-            "localName":  "first",
-            "countryCode":"first",
-            "fixed":      "first",
-            "global":     "first",
-            "launchYear": "first",
-            "counties":   merge_lists,
-            "types":      merge_lists,
-        })
+    # ── concat & MERGE duplicates (date+name) ───────────────────
+    df_all = (
+        pd.concat(frames, ignore_index=True)
+          .groupby(["date", "name"], as_index=False)
+          .agg({
+              "localName":   "first",
+              "countryCode": "first",
+              "fixed":       "first",
+              "global":      "first",
+              "launchYear":  "first",
+              "counties":    merge_lists,
+              "types":       merge_lists,
+          })
+          .sort_values("date")
+          .reset_index(drop=True)
     )
 
-
-    # enforce dtypes only for the scalar columns (skip the list fields)
-    df = df.astype({
-        "date":        "datetime64[ns]",  # you’ll still need pd.to_datetime if it’s a string
+    # ── enforce scalar dtypes (lists stay object) ───────────────
+    df_all = df_all.astype({
+        "date":        "datetime64[ns]",
         "localName":   "string",
         "name":        "string",
         "countryCode": "string",
-        "fixed":       "boolean",         # pandas’ nullable BooleanDtype
+        "fixed":       "boolean",
         "global":      "boolean",
-        "launchYear":  "Int64",           # nullable integer
+        "launchYear":  "Int64",
         "counties":    "object",
-        "types":       "object"
+        "types":       "object",
     })
     
-    return clean
+    return df_all
 
 
 @test
-def test_output(output, *args) -> None:
-    """
-    Template code for testing the output of the block.
-    """
-    assert output is not None, 'The output is undefined'
+def test_output(output=None, *args):
+    assert output is not None, "Loader returned None"
+
+@test
+def test_year(output=None, *args):
+    if output.empty:
+        print("No rows pulled (API may not have data yet).")
+        return
+    assert output["date"].dt.year.min() >= 1990, "Earliest year < 1990?"
+
+
