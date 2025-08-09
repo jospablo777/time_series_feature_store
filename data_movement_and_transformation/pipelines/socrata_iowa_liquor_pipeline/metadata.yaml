@@ -10,12 +10,12 @@ blocks:
   language: python
   name: get_schema_from_metadata
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_loader
   upstream_blocks: []
   uuid: get_schema_from_metadata
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
   downstream_blocks:
@@ -26,7 +26,7 @@ blocks:
   language: python
   name: pull_data_from_socrata
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_loader
   upstream_blocks:
@@ -209,5 +209,5 @@ uuid: socrata_iowa_liquor_pipeline
 variables:
   DATASET_ID: m3tr-qhgy
   DOMAIN: data.iowa.gov
-variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+variables_dir: /home/jose/.mage_data/data_movement_and_transformation
 widgets: []
