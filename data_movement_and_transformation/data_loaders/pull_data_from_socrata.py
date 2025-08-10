@@ -1,6 +1,7 @@
 import io
 import polars as pl
 import requests
+from requests.adapters import HTTPAdapter, Retry # New
 from math import ceil
 from concurrent.futures import ThreadPoolExecutor, as_completed # Concurrency
 from tqdm import tqdm # Progress bar
@@ -59,17 +60,23 @@ def load_data_from_api(schema,
     years_to_fetch = records_per_year["year"].to_list()
     print("Years to be fetched: {}.".format(", ".join(map(str, years_to_fetch))))
     
+    # one session reused across threads (connection pooling + retries)
+    SESSION = requests.Session()
+    SESSION.mount(
+        "https://",
+        HTTPAdapter(max_retries=Retry(total=5, backoff_factor=0.5, status_forcelist=[429, 500, 502, 503, 504]))
+    )
+    
     def fetch_batch(data_url):
-        """Fetch data for a given URL."""
         try:
-            #print(f"Fetching data from: {data_url}") # Useful to debug, but too verbose
-            response = requests.get(data_url)
-            response.raise_for_status()  # Raise an error for bad responses
-            #print(f"Data fetched successfully from: {data_url}") # Useful to debug, but too verbose
-            return pl.read_csv(io.StringIO(response.text), schema = schema)
+            # stream=True avoids loading the whole file into memory as a string
+            with SESSION.get(data_url, stream=True, timeout=(5, 60)) as r:
+                r.raise_for_status()
+                r.raw.decode_content = True  # handle gzip transparently
+                return pl.read_csv(r.raw, schema=schema)  # file-like streaming parse
         except Exception as e:
             print(f"Error fetching data from {data_url}: {e}")
-            return pl.DataFrame(schema = schema)  # Return an empty DataFrame on failure
+            return pl.DataFrame(schema=schema)
 
     # Use ThreadPoolExecutor for concurrent API calls
     df_list = []
