@@ -9,7 +9,7 @@ if 'test' not in globals():
 # Map API data types to polars types
 SODA_TO_POLARS = {
     "text": pl.Utf8,
-    "number": pl.Float64,  # Use Float64 to handle both integers and floats
+    "number": pl.Float32,  # Use Float64 to handle both integers and floats
     "calendar_date": pl.Datetime("us"),
     "floating_timestamp": pl.Datetime("us"),  # Microsecond precision
 }
