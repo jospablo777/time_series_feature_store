@@ -26,7 +26,7 @@ blocks:
   language: python
   name: pull_data_from_socrata
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_loader
   upstream_blocks:
@@ -34,7 +34,7 @@ blocks:
   - soda_records_per_year
   - check_local_db
   uuid: pull_data_from_socrata
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration:
     file_path: transformers/product_transformations.py
@@ -54,7 +54,7 @@ blocks:
   upstream_blocks:
   - pull_data_from_socrata
   uuid: product_transformations
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration: {}
   downstream_blocks:
@@ -65,13 +65,13 @@ blocks:
   language: python
   name: store_brand
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: transformer
   upstream_blocks:
   - product_transformations
   uuid: store_brand
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration:
     file_path: transformers/sales_and_price_related_metrics.py
@@ -91,7 +91,7 @@ blocks:
   upstream_blocks:
   - store_brand
   uuid: sales_and_price_related_metrics
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration: {}
   downstream_blocks:
@@ -108,7 +108,7 @@ blocks:
   upstream_blocks:
   - sales_and_price_related_metrics
   uuid: volume_based_features
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration: {}
   downstream_blocks:
@@ -125,7 +125,7 @@ blocks:
   upstream_blocks:
   - volume_based_features
   uuid: time_based_features
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration:
     file_path: data_exporters/create_duckdb_table.py
