@@ -64,7 +64,7 @@ def test_gov_profit_margin_col(output, *args) -> None:
     Test the new gov_profit_margin column.
     """
     assert output.get_column("gov_profit_margin") is not None, 'The column gov_profit_margin is undefined'
-    assert output.get_column("gov_profit_margin").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("gov_profit_margin").dtype is pl.Float32, "The new variable type doesn't match"
 
 @test
 def test_gov_retail_markup_col(output, *args) -> None:
@@ -72,7 +72,7 @@ def test_gov_retail_markup_col(output, *args) -> None:
     Test the new retail_markup_percentage column.
     """
     assert output.get_column("gov_retail_markup_percentage") is not None, 'The column gov_retail_markup_percentage is undefined'
-    assert output.get_column("gov_retail_markup_percentage").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("gov_retail_markup_percentage").dtype is pl.Float32, "The new variable type doesn't match"
 
 @test
 def test_price_per_liter_col(output, *args) -> None:
@@ -80,7 +80,7 @@ def test_price_per_liter_col(output, *args) -> None:
     Test the new price_per_liter column.
     """
     assert output.get_column("price_per_liter") is not None, 'The column price_per_liter is undefined'
-    assert output.get_column("price_per_liter").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("price_per_liter").dtype is pl.Float32, "The new variable type doesn't match"
 
 @test
 def test_price_per_gallon_col(output, *args) -> None:
@@ -88,4 +88,4 @@ def test_price_per_gallon_col(output, *args) -> None:
     Test the new price_per_gallon column.
     """
     assert output.get_column("price_per_gallon") is not None, 'The column price_per_gallon is undefined'
-    assert output.get_column("price_per_gallon").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("price_per_gallon").dtype is pl.Float32, "The new variable type doesn't match"

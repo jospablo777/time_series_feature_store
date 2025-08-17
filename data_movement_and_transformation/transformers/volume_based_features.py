@@ -51,7 +51,7 @@ def test_total_volume_output(output, *args) -> None:
     Test the new total_volume_ordered_L column.
     """
     assert output.get_column("total_volume_ordered_L") is not None, 'The column total_volume_ordered_L is undefined'
-    assert output.get_column("total_volume_ordered_L").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("total_volume_ordered_L").dtype is pl.Float32, "The new variable type doesn't match"
 
 @test
 def test_volume_to_revenue_output(output, *args) -> None:
@@ -59,4 +59,4 @@ def test_volume_to_revenue_output(output, *args) -> None:
     Test the new volume_to_revenue_ratio column.
     """
     assert output.get_column("volume_to_revenue_ratio") is not None, 'The column volume_to_revenue_ratio is undefined'
-    assert output.get_column("volume_to_revenue_ratio").dtype is pl.Float64, "The new variable type doesn't match"
+    assert output.get_column("volume_to_revenue_ratio").dtype is pl.Float32, "The new variable type doesn't match"
