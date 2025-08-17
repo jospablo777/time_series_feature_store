@@ -10,6 +10,7 @@ create_table_query = """
         date TIMESTAMP NOT NULL,
         store TEXT,
         name TEXT,
+        store_brand TEXT,
         address TEXT,
         city TEXT,
         zipcode TEXT,
