@@ -1,8 +1,10 @@
-from feast import Entity, ValueType
+from feast import Entity
 
-store   = Entity("store_id",  join_keys=["store"],   value_type=ValueType.STRING)
-item    = Entity("item_id",   join_keys=["itemno"],  value_type=ValueType.STRING)
+# Core business keys
+store_brand = Entity(name="store_brand", join_keys=["store_brand"])
+liquor_type = Entity(name="liquor_type", join_keys=["liquor_type"])
 
-# Period entities as timestamps (cleanest for time joins)
-week_e  = Entity("week_start",  join_keys=["week_start"],  value_type=ValueType.UNIX_TIMESTAMP)
-month_e = Entity("month_start", join_keys=["month_start"], value_type=ValueType.UNIX_TIMESTAMP)
+# Time keys
+week  = Entity(name="week_start",  join_keys=["week_start"])
+month = Entity(name="month_start", join_keys=["month_start"])
+year  = Entity(name="year",        join_keys=["year"])
