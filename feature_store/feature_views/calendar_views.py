@@ -15,7 +15,7 @@ calendar_monthly_fv = FeatureView(
     ],
     online=False,
     source=calendar_monthly_source,
-    tags={"grain": "monthly"},
+    tags={"grain": "monthly", "family": "calendar"},
 )
 
 calendar_weekly_fv = FeatureView(
@@ -28,5 +28,5 @@ calendar_weekly_fv = FeatureView(
     ],
     online=False,
     source=calendar_weekly_source,
-    tags={"grain": "weekly"},
+    tags={"grain": "weekly", "family": "calendar"},
 )
