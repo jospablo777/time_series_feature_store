@@ -7,7 +7,7 @@ blocks:
       path: data_loaders/get_monthly_data.py
   downstream_blocks:
   - compute_monthly_tsfresh_features
-  - get_monthly_calendar_features
+  - compute_monthly_calendar_features
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -23,7 +23,8 @@ blocks:
   color: null
   configuration: {}
   downstream_blocks:
-  - get_weekly_calendar_features
+  - compute_weekly_calendar_features
+  - compute_weekly_tsfresh_features
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -37,14 +38,17 @@ blocks:
   uuid: get_weekly_data
 - all_upstream_blocks_executed: true
   color: null
-  configuration: {}
+  configuration:
+    file_path: transformers/compute_weekly_tsfresh_features.py
+    file_source:
+      path: transformers/compute_weekly_tsfresh_features.py
   downstream_blocks:
-  - export_weekly_calendar_features
+  - export_weekly_tsfresh_features
   executor_config: null
   executor_type: local_python
   has_callback: false
   language: python
-  name: get_weekly_calendar_features
+  name: compute_weekly_tsfresh_features
   retry_config: null
   status: executed
   timeout: null
@@ -53,7 +57,45 @@ blocks:
   - get_weekly_data
   - get_holidays
   - get_long_weekends
-  uuid: get_weekly_calendar_features
+  uuid: compute_weekly_tsfresh_features
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_weekly_tsfresh_features
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - compute_weekly_tsfresh_features
+  uuid: export_weekly_tsfresh_features
+- all_upstream_blocks_executed: true
+  color: null
+  configuration:
+    file_path: transformers/compute_weekly_calendar_features.py
+    file_source:
+      path: transformers/compute_weekly_calendar_features.py
+  downstream_blocks:
+  - export_weekly_calendar_features
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: compute_weekly_calendar_features
+  retry_config: null
+  status: executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - get_weekly_data
+  - get_holidays
+  - get_long_weekends
+  uuid: compute_weekly_calendar_features
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
@@ -68,18 +110,21 @@ blocks:
   timeout: null
   type: data_exporter
   upstream_blocks:
-  - get_weekly_calendar_features
+  - compute_weekly_calendar_features
   uuid: export_weekly_calendar_features
 - all_upstream_blocks_executed: true
   color: null
-  configuration: {}
+  configuration:
+    file_path: transformers/compute_monthly_calendar_features.py
+    file_source:
+      path: transformers/compute_monthly_calendar_features.py
   downstream_blocks:
   - export_monthly_calendar_features
   executor_config: null
   executor_type: local_python
   has_callback: false
   language: python
-  name: get_monthly_calendar_features
+  name: compute_monthly_calendar_features
   retry_config: null
   status: executed
   timeout: null
@@ -88,7 +133,7 @@ blocks:
   - get_monthly_data
   - get_holidays
   - get_long_weekends
-  uuid: get_monthly_calendar_features
+  uuid: compute_monthly_calendar_features
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
@@ -103,7 +148,7 @@ blocks:
   timeout: null
   type: data_exporter
   upstream_blocks:
-  - get_monthly_calendar_features
+  - compute_monthly_calendar_features
   uuid: export_monthly_calendar_features
 - all_upstream_blocks_executed: true
   color: null
@@ -132,8 +177,9 @@ blocks:
   configuration: {}
   downstream_blocks:
   - compute_monthly_tsfresh_features
-  - get_monthly_calendar_features
-  - get_weekly_calendar_features
+  - compute_monthly_calendar_features
+  - compute_weekly_calendar_features
+  - compute_weekly_tsfresh_features
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -150,8 +196,9 @@ blocks:
   configuration: {}
   downstream_blocks:
   - compute_monthly_tsfresh_features
-  - get_monthly_calendar_features
-  - get_weekly_calendar_features
+  - compute_monthly_calendar_features
+  - compute_weekly_calendar_features
+  - compute_weekly_tsfresh_features
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -193,7 +240,7 @@ executor_config: {}
 executor_count: 1
 executor_type: null
 extensions: {}
-name: feature_store
+name: fill_feature_store
 notification_config: {}
 remote_variables_dir: null
 retry_config: {}
@@ -203,6 +250,6 @@ settings:
 spark_config: {}
 tags: []
 type: python
-uuid: feature_store
+uuid: fill_feature_store
 variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []
