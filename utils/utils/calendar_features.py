@@ -61,7 +61,7 @@ def calendar_weekly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) -
     out = (weeks.merge(hol_w, on="week_start", how="left")
                  .merge(lw_w,  on="week_start", how="left")
                  .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0}))
-    out["year"] = out["week_start"].dt.year.astype(int)
+    
     return out
 
 def calendar_monthly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) -> pd.DataFrame:

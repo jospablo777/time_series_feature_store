@@ -1,29 +1,56 @@
+from __future__ import annotations
+from mage_ai.io.file import FileIO
 from pathlib import Path
 from uuid import uuid4
 import pandas as pd
 import pyarrow as pa
 import pyarrow.dataset as ds
 
-def save_partitioned_by_year(df: pd.DataFrame, base_dir: str, grain: str):
-    """
-    Save a features DataFrame into .../<base_dir>/<grain>/year=YYYY/*.parquet
-    (Hive-style partitioning). Creates folders if needed.
 
-    df must have a 'year' column (int).
+def save_partitioned_by_year(
+    df: pd.DataFrame,
+    base_dir: str,
+    grain: str,
+    filename: str = "data.parquet",
+    drop_year_in_file: bool = True,
+    verbose: bool = True,
+) -> list[str]:
     """
-    base = Path(base_dir) / grain
-    base.mkdir(parents=True, exist_ok=True)
+    Save df into <base_dir>/<grain>/year=YYYY/<filename> using Mage's FileIO.
 
+    Parameters
+    ----------
+    df : DataFrame (must contain a 'year' column)
+    base_dir : base folder (e.g., '../data/features')
+    grain : subfolder (e.g., 'tsfresh_monthly')
+    filename : file name inside each partition (default 'data.parquet')
+    drop_year_in_file : drop the 'year' column inside the file (Hive-style)
+    verbose : pass-through to FileIO(verbose=...)
+
+    Returns
+    -------
+    list[str] : absolute file paths written
+    """
     if "year" not in df.columns:
         raise ValueError("Expected a 'year' column in the features DataFrame.")
 
-    # Write one or more parquet files per year partition.
+    root = Path(base_dir).expanduser().resolve() / grain
+    root.mkdir(parents=True, exist_ok=True)
+
+    fileio = FileIO(verbose=verbose)
+    written: list[str] = []
+
     for y, part in df.groupby("year"):
-        dest_dir = base / f"year={int(y)}"
+        dest_dir = root / f"year={int(y)}"
         dest_dir.mkdir(parents=True, exist_ok=True)
-        # keep 'year' inside files or drop it; your call. Keeping it is harmless.
-        part.to_parquet(dest_dir / f"part-{uuid4().hex}.parquet",
-                        engine="pyarrow", compression="snappy", index=False)
+
+        out_df = part.drop(columns=["year"]) if drop_year_in_file else part
+        dest_path = dest_dir / filename
+
+        fileio.export(out_df, str(dest_path), format="parquet")
+        written.append(str(dest_path))
+
+    return written
 
 
 def save_partitioned_pyarrow(df: pd.DataFrame, base_dir: str, grain: str):

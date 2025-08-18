@@ -23,6 +23,57 @@ blocks:
   color: null
   configuration: {}
   downstream_blocks:
+  - get_weekly_calendar_features
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_weekly_data
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_loader
+  upstream_blocks: []
+  uuid: get_weekly_data
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
+  - export_weekly_calendar_features
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: get_weekly_calendar_features
+  retry_config: null
+  status: executed
+  timeout: null
+  type: transformer
+  upstream_blocks:
+  - get_weekly_data
+  - get_holidays
+  - get_long_weekends
+  uuid: get_weekly_calendar_features
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_weekly_calendar_features
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - get_weekly_calendar_features
+  uuid: export_weekly_calendar_features
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks:
   - export_monthly_calendar_features
   executor_config: null
   executor_type: local_python
@@ -82,6 +133,7 @@ blocks:
   downstream_blocks:
   - compute_monthly_tsfresh_features
   - get_monthly_calendar_features
+  - get_weekly_calendar_features
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -99,6 +151,7 @@ blocks:
   downstream_blocks:
   - compute_monthly_tsfresh_features
   - get_monthly_calendar_features
+  - get_weekly_calendar_features
   executor_config: null
   executor_type: local_python
   has_callback: false
