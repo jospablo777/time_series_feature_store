@@ -40,7 +40,7 @@ def save_partitioned_by_year(
     fileio = FileIO(verbose=verbose)
     written: list[str] = []
 
-    df = df.reset_index(drop=True, inplace=True)
+    df = df.reset_index(drop=True)
 
     for y, part in df.groupby("year"):
         dest_dir = root / f"year={int(y)}"
