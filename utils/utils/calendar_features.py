@@ -149,6 +149,7 @@ def extras_weekly(weekly_agg: pd.DataFrame, cal_w: pd.DataFrame) -> pd.DataFrame
     # Attach calendar
     df = df.merge(cal_w, on="week_start", how="left") \
            .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0})
+        
     return df
 
 def extras_monthly(monthly_agg: pd.DataFrame, cal_m: pd.DataFrame) -> pd.DataFrame:
