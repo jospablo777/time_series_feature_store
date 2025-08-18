@@ -7,6 +7,8 @@ project_description: |
     Testing project's description
 registry: ../data/registry.db
 provider: local
+offline_store:
+    type: duckdb
 online_store:
     type: sqlite
     path: ../data/online_store.db
