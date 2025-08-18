@@ -1,5 +1,6 @@
 from pathlib import Path
 from uuid import uuid4
+import pandas as pd
 import pyarrow as pa
 import pyarrow.dataset as ds
 
