@@ -116,6 +116,7 @@ def tsfresh_for_monthly(monthly_df):
 
     out["month_start"] = pd.to_datetime(out["window_end"])
     out["year"] = out["month_start"].dt.year.astype(int)
+    
     return out
 
 
