@@ -3,7 +3,7 @@ import pandas as pd
 from feast import FeatureView, Field
 from feast.types import Int64, Float64, Bool, String
 from entities import store_brand, liquor_type, month, week, year
-from data_sources.sources import tsfresh_monthly_source, tsfresh_weekly_source
+from data_sources.tsfresh_sources import tsfresh_monthly_source, tsfresh_weekly_source
 
 # Where the Parquet partitions live (same resolution as in sources.py)
 DATA_FEATURES = Path(__file__).resolve().parents[1].parent / "data" / "features"

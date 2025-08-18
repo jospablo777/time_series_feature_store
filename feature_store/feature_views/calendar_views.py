@@ -1,7 +1,7 @@
 from feast import FeatureView, Field
 from feast.types import Int32
 from entities import store_brand, liquor_type, month, week, year
-from data_sources.sources import calendar_monthly_source, calendar_weekly_source
+from data_sources.calendar_sources import calendar_monthly_source, calendar_weekly_source
 
 calendar_monthly_fv = FeatureView(
     name="calendar_monthly_fv",
