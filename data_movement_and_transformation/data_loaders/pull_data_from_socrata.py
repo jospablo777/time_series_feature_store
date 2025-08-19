@@ -70,7 +70,7 @@ def load_data_from_api(schema,
     def fetch_batch(data_url):
         try:
             # stream=True avoids loading the whole file into memory as a string
-            with SESSION.get(data_url, stream=True, timeout=(5, 60)) as r:
+            with SESSION.get(data_url, stream=True, timeout=(10, 120)) as r:
                 r.raise_for_status()
                 r.raw.decode_content = True  # handle gzip transparently
                 return pl.read_csv(r.raw, schema=schema)  # file-like streaming parse
