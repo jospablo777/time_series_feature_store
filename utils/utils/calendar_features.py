@@ -1,6 +1,7 @@
 import numpy as np
 import pandas as pd
 
+
 # -------------------------
 # Helpers for calendar data
 # -------------------------
@@ -123,7 +124,7 @@ def calendar_monthly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) 
 
 
 # ---------------------------------
-# Extras built on your sales tables
+# Extras built on sales tables
 # ---------------------------------
 
 def extras_weekly(weekly_agg: pd.DataFrame, cal_w: pd.DataFrame) -> pd.DataFrame:
@@ -180,3 +181,34 @@ def extras_monthly(monthly_agg: pd.DataFrame, cal_m: pd.DataFrame) -> pd.DataFra
     })
 
     return df
+
+
+# ---------------------------------
+# Temporal identifiers
+# ---------------------------------
+
+def add_month_key(df, ts_col="month_start"):
+    out = df.copy()
+    out[ts_col] = pd.to_datetime(out[ts_col])
+    out["month_key"] = out[ts_col].dt.to_period("M").astype(str)  # 'YYYY-MM'
+    return out
+
+def add_week_key(df, ts_col="week_start"):
+    out = df.copy()
+    out[ts_col] = pd.to_datetime(out[ts_col])
+    iso = out[ts_col].dt.isocalendar()  # columns: year, week, day
+    out["week_key"] = iso["year"].astype(str) + "-W" + iso["week"].astype(str).str.zfill(2)  # 'YYYY-Www'
+    return out
+
+# optional: cyclical numeric versions if you’ll feed to models
+def add_cyclical(df, week_col="week_start", month_col="month_start"):
+    out = df.copy()
+    if month_col in out:
+        m = pd.to_datetime(out[month_col]).dt.month
+        out["month_sin"] = np.sin(2*np.pi*m/12)
+        out["month_cos"] = np.cos(2*np.pi*m/12)
+    if week_col in out:
+        w = pd.to_datetime(out[week_col]).dt.isocalendar().week.astype(int).clip(1, 53)
+        out["week_sin"] = np.sin(2*np.pi*w/52.0)
+        out["week_cos"] = np.cos(2*np.pi*w/52.0)
+    return out

@@ -1,4 +1,4 @@
-from utils.calendar_features import calendar_weekly, extras_weekly
+from utils.calendar_features import calendar_weekly, extras_weekly, add_cyclical
 
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
@@ -22,10 +22,11 @@ def transform(weekly_data, holidays, long_weekends, *args, **kwargs):
         Anything (e.g. data frame, dictionary, array, int, str, etc.)
     """
     # Calendar features
-    cal_m   = calendar_weekly(holidays, long_weekends)
-    extra_m = extras_weekly(weekly_data, cal_m)
+    cal_w   = calendar_weekly(holidays, long_weekends)
+    extra_w = extras_weekly(weekly_data, cal_w)
+    extra_w = add_cyclical(extra_w)
 
-    return extra_m
+    return extra_w
 
 
 @test

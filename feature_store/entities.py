@@ -10,4 +10,4 @@ liquor_type = Entity(name="liquor_type", join_keys=["liquor_type"], value_type=V
 # Time keys
 week  = Entity(name="week_start",  join_keys=["week_start"],   value_type=ValueType.UNIX_TIMESTAMP)
 month = Entity(name="month_start", join_keys=["month_start"],  value_type=ValueType.UNIX_TIMESTAMP)
-year  = Entity(name="year",        join_keys=["year"],         value_type=ValueType.INT32)
+#year  = Entity(name="year",        join_keys=["year"],         value_type=ValueType.INT32)

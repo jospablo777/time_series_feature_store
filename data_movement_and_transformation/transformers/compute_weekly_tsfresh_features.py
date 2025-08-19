@@ -26,7 +26,6 @@ def transform(weekly_data, holidays, long_weekends, *args, **kwargs):
 
     return tsf_w
 
-
 @test
 def test_output(output, *args) -> None:
     """
