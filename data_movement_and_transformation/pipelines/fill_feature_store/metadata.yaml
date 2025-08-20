@@ -50,7 +50,7 @@ blocks:
   language: python
   name: compute_weekly_tsfresh_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: transformer
   upstream_blocks:
@@ -58,7 +58,7 @@ blocks:
   - get_holidays
   - get_long_weekends
   uuid: compute_weekly_tsfresh_features
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
   downstream_blocks: []
@@ -88,7 +88,7 @@ blocks:
   language: python
   name: compute_weekly_calendar_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: transformer
   upstream_blocks:
@@ -96,7 +96,7 @@ blocks:
   - get_holidays
   - get_long_weekends
   uuid: compute_weekly_calendar_features
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
   downstream_blocks: []
@@ -126,7 +126,7 @@ blocks:
   language: python
   name: compute_monthly_calendar_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: transformer
   upstream_blocks:
@@ -134,7 +134,7 @@ blocks:
   - get_holidays
   - get_long_weekends
   uuid: compute_monthly_calendar_features
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
   downstream_blocks: []
@@ -251,5 +251,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: fill_feature_store
-variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+variables_dir: /home/jose/.mage_data/data_movement_and_transformation
 widgets: []

@@ -2,11 +2,13 @@ from __future__ import annotations
 from mage_ai.io.file import FileIO
 from pathlib import Path
 from uuid import uuid4
+from typing import Iterable
 import pandas as pd
 import pyarrow as pa
 import pyarrow.dataset as ds
 
 
+# TODO: check bug in which month_key ends up with `None` values for some years
 def save_partitioned_by_year(
     df: pd.DataFrame,
     base_dir: str,
@@ -55,13 +57,75 @@ def save_partitioned_by_year(
     return written
 
 
-def save_partitioned_pyarrow(df: pd.DataFrame, base_dir: str, grain: str):
-    base = Path(base_dir) / grain
+def save_partitioned_pyarrow(
+    df: pd.DataFrame,
+    base_dir: str | Path,
+    grain: str,
+    partition_col: str | Iterable[str] = "year",
+    existing: str = "overwrite_or_ignore",  # or "overwrite" / "delete_matching"
+) -> str:
+    """
+    Save df to <base_dir>/<grain>/<col>=<val>/... (Hive partitions) with PyArrow.
+
+    Parameters
+    ----------
+    df : pandas.DataFrame
+        Your features frame. Assumed to already contain the partition columns.
+    base_dir : str | Path
+        Base folder for features, e.g. "../data/features".
+    grain : str
+        Subfolder/dataset name, e.g. "tsfresh_weekly".
+    partition_col : str | Iterable[str]
+        Column(s) to partition by (default "year"). Can be a list, e.g. ["year","store_brand"].
+    existing : str
+        Behavior when data exists: "overwrite_or_ignore" (default), "overwrite", "delete_matching".
+
+    Returns
+    -------
+    str : The absolute path of the written dataset.
+    """
+    # Resolve & create base directory
+    base = Path(base_dir).expanduser().resolve() / grain
     base.mkdir(parents=True, exist_ok=True)
-    table = pa.Table.from_pandas(df, preserve_index=False)
-    ds.write_dataset(
-        table, base_dir=str(base), format="parquet",
-        partitioning=ds.partitioning(flavor="hive"),
-        partitioning_flavor="hive",  # ensures year=YYYY/
-        existing_data_behavior="overwrite_or_ignore"
+
+    # Normalize partition columns to a list
+    if isinstance(partition_col, (str, bytes)):
+        part_cols = [partition_col]
+    else:
+        part_cols = list(partition_col)
+
+    if not part_cols:
+        raise ValueError("partition_col must be a column name or a non-empty list of names.")
+
+    # Basic validation
+    missing = [c for c in part_cols if c not in df.columns]
+    if missing:
+        raise ValueError(f"Partition column(s) not found in DataFrame: {missing}")
+
+    # Clean up df and convert to Arrow Table
+    df2 = (
+        df.drop(columns="__index_level_0__", errors="ignore")
+          .reset_index(drop=True)
+          .copy()
     )
+    table = pa.Table.from_pandas(df2, preserve_index=False)
+
+    # Build a partitioning schema that matches the table's column types
+    # (robust across Arrow versions and dtypes)
+    fields = []
+    for c in part_cols:
+        try:
+            fields.append(pa.field(c, table.schema.field(c).type))
+        except KeyError:
+            raise KeyError(f"Partition column '{c}' is missing from the Arrow table schema.")
+    part_schema = pa.schema(fields)
+
+    # Write as a Hive-partitioned dataset
+    ds.write_dataset(
+        table,
+        base_dir=str(base),
+        format="parquet",
+        partitioning=ds.partitioning(schema=part_schema, flavor="hive"),
+        existing_data_behavior=existing,
+    )
+    return str(base)

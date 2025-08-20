@@ -1,4 +1,4 @@
-from utils.exporters import save_partitioned_by_year
+from utils.exporters import save_partitioned_by_year, save_partitioned_pyarrow
 import pandas as pd
 from mage_ai.io.file import FileIO
 from pandas import DataFrame
@@ -18,6 +18,6 @@ def export_data_to_file(df: DataFrame, **kwargs) -> None:
     """
 
     # Write one parquet per year partition
-    save_partitioned_by_year(df,   "../data/features", "calendar_weekly")
+    save_partitioned_pyarrow(df,   "../data/features", "calendar_weekly")
 
 
