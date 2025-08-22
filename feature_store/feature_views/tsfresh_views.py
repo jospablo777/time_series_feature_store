@@ -2,7 +2,7 @@ from pathlib import Path
 import pandas as pd
 from feast import FeatureView, Field
 from feast.types import Int64, Float64, Bool, String
-from entities import store_brand, liquor_type, month, week
+from entities import store_brand, liquor_type
 from data_sources.tsfresh_sources import tsfresh_monthly_source, tsfresh_weekly_source
 
 # Where the Parquet partitions live (same resolution as in sources.py)
@@ -34,7 +34,7 @@ _tsfresh_monthly_fields = _infer_fields(
 )
 tsfresh_monthly_fv = FeatureView(
     name="tsfresh_monthly_fv",
-    entities=[store_brand, liquor_type, month],
+    entities=[store_brand, liquor_type],
     ttl=None,
     schema=_tsfresh_monthly_fields,
     online=False,
@@ -50,7 +50,7 @@ _tsfresh_weekly_fields = _infer_fields(
 )
 tsfresh_weekly_fv = FeatureView(
     name="tsfresh_weekly_fv",
-    entities=[store_brand, liquor_type, week],
+    entities=[store_brand, liquor_type],
     ttl=None,
     schema=_tsfresh_weekly_fields,
     online=False,
