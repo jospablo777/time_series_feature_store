@@ -5,6 +5,7 @@
 project: feature_store_time_series
 project_description: | 
     Testing project's description
+repo_path: . 
 registry: ../data/registry.db
 provider: local
 offline_store:
