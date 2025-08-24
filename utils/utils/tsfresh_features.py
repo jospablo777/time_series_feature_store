@@ -2,6 +2,7 @@ import pandas as pd
 from tsfresh.feature_extraction import extract_features
 from tsfresh.utilities.dataframe_functions import roll_time_series
 from tsfresh.feature_extraction.settings import MinimalFCParameters
+from tsfresh.utilities.dataframe_functions import impute as tsfresh_impute
 
 def fc_params_weekly():
     params = MinimalFCParameters()
@@ -44,7 +45,7 @@ def build_tsfresh_windows(df, id_cols, time_col, value_col, window_size, stride=
     rolled["window_end"] = rolled["time"]
     return rolled
 
-def tsfresh_for_weekly(weekly_df):
+def tsfresh_for_weekly(weekly_df, use_impute: bool = False, n_jobs: int = 1):
     id_cols   = ["store_brand", "liquor_type"]
     time_col  = "week_start"
     value_col = "sale_bottles_w"
@@ -60,9 +61,9 @@ def tsfresh_for_weekly(weekly_df):
         column_id="id",
         column_sort="time",
         default_fc_parameters=fc_params_weekly(),
-        n_jobs=0,
+        n_jobs=n_jobs,
         disable_progressbar=True,
-        impute_function=None,
+        impute_function=(tsfresh_impute if use_impute else None),
     )
     feats.index.name = "id"
     feats = feats.reset_index()
@@ -81,7 +82,7 @@ def tsfresh_for_weekly(weekly_df):
     return out
 
 
-def tsfresh_for_monthly(monthly_df):
+def tsfresh_for_monthly(monthly_df, use_impute: bool = False, n_jobs: int = 1):
     id_cols   = ["store_brand", "liquor_type"]
     time_col  = "month_start"
     value_col = "sale_bottles_m"
@@ -97,9 +98,9 @@ def tsfresh_for_monthly(monthly_df):
         column_id="id",
         column_sort="time",
         default_fc_parameters=fc_params_weekly(),
-        n_jobs=0,
+        n_jobs=n_jobs,
         disable_progressbar=True,
-        impute_function=None,
+        impute_function=(tsfresh_impute if use_impute else None),
     )
 
     # Make sure the index has the right name, then reset to a real column

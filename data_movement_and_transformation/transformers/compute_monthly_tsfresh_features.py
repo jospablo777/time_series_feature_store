@@ -23,7 +23,7 @@ def transform(monthly_data, holidays, long_weekends, *args, **kwargs):
         Anything (e.g. data frame, dictionary, array, int, str, etc.)
     """
     # Rolling tsfresh features
-    tsf_m = tsfresh_for_monthly(monthly_data)
+    tsf_m = tsfresh_for_monthly(monthly_data, use_impute=True, n_jobs=9)
 
     return tsf_m
 

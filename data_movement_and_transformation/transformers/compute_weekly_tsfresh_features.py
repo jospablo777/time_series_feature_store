@@ -22,7 +22,7 @@ def transform(weekly_data, holidays, long_weekends, *args, **kwargs):
         Anything (e.g. data frame, dictionary, array, int, str, etc.)
     """
     # Rolling tsfresh features
-    tsf_w = tsfresh_for_weekly(weekly_data)
+    tsf_w = tsfresh_for_weekly(weekly_data, use_impute=True, n_jobs=9)
 
     return tsf_w
 
