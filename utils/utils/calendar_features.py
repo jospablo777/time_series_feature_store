@@ -1,6 +1,9 @@
 import numpy as np
 import pandas as pd
 
+# Months
+_MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"]
+
 
 # -------------------------
 # Helpers for calendar data
@@ -46,11 +49,10 @@ def calendar_weekly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) -
     lw_days = _expand_long_weekends(long_weekends_df)
     if lw_days.empty:
         lw_w = pd.DataFrame(columns=["week_start","length_of_long_weekend_week"])
-    else:
-        lw_days["week_start"] = lw_days["date"] - pd.to_timedelta(lw_days["date"].dt.weekday, "D")
-        lw_w = (lw_days.groupby("week_start", as_index=False)
-                      .agg(length_of_long_weekend_week=("dayCount", "max")))
-
+    else: 
+        lw_days["week_start"] = lw_days["date"] - pd.to_timedelta(lw_days["date"].dt.weekday, "D") 
+        lw_w = (lw_days.groupby("week_start", as_index=False) .agg(length_of_long_weekend_week=("dayCount", "max")))
+    
     # Full weekly frame across the covered date range
     if not hd.empty or not lw_days.empty:
         start = min([x for x in [hd["date"].min(), lw_days["date"].min()] if pd.notna(x)]).normalize()
@@ -62,6 +64,15 @@ def calendar_weekly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) -
     out = (weeks.merge(hol_w, on="week_start", how="left")
                  .merge(lw_w,  on="week_start", how="left")
                  .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0}))
+    
+    # Month (string) + one-hot from week_start
+    out["month"] = out["week_start"].dt.month_name()
+    _dum_w = pd.get_dummies(out["month"]).rename(columns=lambda s: f"is_{s.lower()}")
+    for _m in _MONTHS:
+        _col = f"is_{_m.lower()}"
+        if _col not in _dum_w:
+            _dum_w[_col] = 0
+    out = pd.concat([out, _dum_w[[f"is_{m.lower()}" for m in _MONTHS]]], axis=1)
     
     return out
 
@@ -119,6 +130,16 @@ def calendar_monthly(holidays_df: pd.DataFrame, long_weekends_df: pd.DataFrame) 
                            "n_weekends_per_month":0,
                            "length_of_long_weekend_month":0,
                            "n_long_weekend_month":0}))
+    
+    # Month (string) + one-hot from month_start
+    out["month"] = out["month_start"].dt.month_name()
+    _dum_m = pd.get_dummies(out["month"]).rename(columns=lambda s: f"is_{s.lower()}")
+    for _m in _MONTHS:
+        _col = f"is_{_m.lower()}"
+        if _col not in _dum_m:
+            _dum_m[_col] = 0
+    out = pd.concat([out, _dum_m[[f"is_{m.lower()}" for m in _MONTHS]]], axis=1)
+
     out["year"] = out["month_start"].dt.year.astype(int)
     return out
 
