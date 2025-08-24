@@ -221,15 +221,18 @@ def add_week_key(df, ts_col="week_start"):
     out["week_key"] = iso["year"].astype(str) + "-W" + iso["week"].astype(str).str.zfill(2)  # 'YYYY-Www'
     return out
 
-# optional: cyclical numeric versions if you’ll feed to models
+# Cyclical numeric versions if you’ll feed to models
 def add_cyclical(df, week_col="week_start", month_col="month_start"):
     out = df.copy()
     if month_col in out:
         m = pd.to_datetime(out[month_col]).dt.month
-        out["month_sin"] = np.sin(2*np.pi*m/12)
-        out["month_cos"] = np.cos(2*np.pi*m/12)
+        ang = 2*np.pi*(m-1)/12  # phase-align Jan at 0
+        out["month_sin"] = np.sin(ang)
+        out["month_cos"] = np.cos(ang)
     if week_col in out:
-        w = pd.to_datetime(out[week_col]).dt.isocalendar().week.astype(int).clip(1, 53)
-        out["week_sin"] = np.sin(2*np.pi*w/52.0)
-        out["week_cos"] = np.cos(2*np.pi*w/52.0)
+        w = pd.to_datetime(out[week_col]).dt.isocalendar().week.astype(int)
+        w = ((w - 1) % 52) + 1   # fold week 53 into the 52-cycle
+        ang = 2*np.pi*(w-1)/52
+        out["week_sin"] = np.sin(ang)
+        out["week_cos"] = np.cos(ang)
     return out
