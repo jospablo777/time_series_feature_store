@@ -22,4 +22,4 @@ def export_data_to_file(df: DataFrame, **kwargs) -> None:
     df['year'] = df[partition_column].dt.year.astype(str)
 
     base_path = '../data/features/long_weekends'
-    save_partitioned_pyarrow(df,   base_path, "")
+    save_partitioned_pyarrow(df, base_path, "")
