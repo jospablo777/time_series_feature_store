@@ -1,7 +1,7 @@
 import os
 from mage_ai.io.file import FileIO
 from pandas import DataFrame
-from utils.exporters import save_partitioned_pyarrow
+from utils.exporters import save_partitioned_pyarrow, save_partitioned_by_year
 
 
 if 'data_exporter' not in globals():

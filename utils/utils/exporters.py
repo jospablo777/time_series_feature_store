@@ -6,6 +6,7 @@ from typing import Iterable
 import pandas as pd
 import pyarrow as pa
 import pyarrow.dataset as ds
+import pyarrow.fs as pafs
 
 def save_partitioned_by_year(
     df: pd.DataFrame,
@@ -71,72 +72,58 @@ def save_partitioned_pyarrow(
     base_dir: str | Path,
     grain: str,
     partition_col: str | Iterable[str] = "year",
-    existing: str = "overwrite_or_ignore",  # or "overwrite" / "delete_matching"
+    existing: str = "overwrite",   # 'delete_matching' | 'overwrite_or_ignore' | 'error' | 'overwrite' (custom)
 ) -> str:
     """
-    Save df to <base_dir>/<grain>/<col>=<val>/... (Hive partitions) with PyArrow.
-
-    Parameters
-    ----------
-    df : pandas.DataFrame
-        Your features frame. Assumed to already contain the partition columns.
-    base_dir : str | Path
-        Base folder for features, e.g. "../data/features".
-    grain : str
-        Subfolder/dataset name, e.g. "tsfresh_weekly".
-    partition_col : str | Iterable[str]
-        Column(s) to partition by (default "year"). Can be a list, e.g. ["year","store_brand"].
-    existing : str
-        Behavior when data exists: "overwrite_or_ignore" (default), "overwrite", "delete_matching".
-
-    Returns
-    -------
-    str : The absolute path of the written dataset.
+    Write <base>/<grain>/<col>=<val>/... in Hive layout using PyArrow, without index.
     """
-    # Resolve & create base directory
     base = Path(base_dir).expanduser().resolve() / grain
     base.mkdir(parents=True, exist_ok=True)
 
-    # Normalize partition columns to a list
-    if isinstance(partition_col, (str, bytes)):
-        part_cols = [partition_col]
-    else:
-        part_cols = list(partition_col)
-
+    # Normalize & validate partition columns
+    part_cols = [partition_col] if isinstance(partition_col, (str, bytes)) else list(partition_col)
     if not part_cols:
-        raise ValueError("partition_col must be a column name or a non-empty list of names.")
-
-    # Basic validation
+        raise ValueError("partition_col must be a column name or non-empty list.")
     missing = [c for c in part_cols if c not in df.columns]
     if missing:
-        raise ValueError(f"Partition column(s) not found in DataFrame: {missing}")
+        raise ValueError(f"Missing partition column(s): {missing}")
+    for c in part_cols:
+        if df[c].isna().any():
+            raise ValueError(f"Partition column '{c}' contains NaNs.")
 
-    # Clean up df and convert to Arrow Table
-    df2 = (
-        df.drop(columns="__index_level_0__", errors="ignore")
-          .reset_index(drop=True)
-          .copy()
-    )
+    # Stabilize partition dtypes for clean Hive paths
+    df2 = df.drop(columns="__index_level_0__", errors="ignore").copy()
+    if "year" in part_cols:
+        df2["year"] = pd.to_numeric(df2["year"], errors="raise").astype("int32")
+    for c in part_cols:
+        if pd.api.types.is_categorical_dtype(df2[c]):
+            df2[c] = df2[c].astype("string")
+        elif df2[c].dtype == "object":
+            df2[c] = df2[c].astype("string")
+
+    # Arrow table (no pandas index)
     table = pa.Table.from_pandas(df2, preserve_index=False)
 
-    # Build a partitioning schema that matches the table's column types
-    # (robust across Arrow versions and dtypes)
-    fields = []
-    for c in part_cols:
-        try:
-            fields.append(pa.field(c, table.schema.field(c).type))
-        except KeyError:
-            raise KeyError(f"Partition column '{c}' is missing from the Arrow table schema.")
+    # Partitioning schema from actual dtypes (supports multi-column)
+    fields = [pa.field(c, table.schema.field(c).type) for c in part_cols]
     part_schema = pa.schema(fields)
 
-    # Specify schema
-    part_schema = pa.schema([pa.field("year", pa.int32())])
+    # Custom full overwrite: wipe directory, then write
+    write_mode = existing
+    if existing == "overwrite":
+        fs, base_path = pafs.FileSystem.from_uri(str(base))
+        try:
+            fs.delete_dir_contents(base_path)
+        except FileNotFoundError:
+            pass
+        write_mode = "overwrite_or_ignore"
 
-    # Write as a Hive-partitioned dataset
     ds.write_dataset(
-        table, (Path(base_dir)/grain),
+        table,
+        str(base),
         format="parquet",
         partitioning=ds.partitioning(part_schema, flavor="hive"),
-        existing_data_behavior="overwrite_or_ignore",
+        existing_data_behavior=write_mode,   # one of: 'delete_matching' | 'overwrite_or_ignore' | 'error'
+        use_threads=True,
     )
     return str(base)
