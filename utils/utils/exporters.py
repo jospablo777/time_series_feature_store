@@ -7,8 +7,6 @@ import pandas as pd
 import pyarrow as pa
 import pyarrow.dataset as ds
 
-
-# TODO: check bug in which month_key ends up with `None` values for some years
 def save_partitioned_by_year(
     df: pd.DataFrame,
     base_dir: str,
@@ -36,27 +34,38 @@ def save_partitioned_by_year(
     if "year" not in df.columns:
         raise ValueError("Expected a 'year' column in the features DataFrame.")
 
+    df = df.copy()
+    df["year"] = df["year"].astype("int32")  # avoid 'year=2018.0' folders
+
     root = Path(base_dir).expanduser().resolve() / grain
     root.mkdir(parents=True, exist_ok=True)
 
-    fileio = FileIO(verbose=verbose)
     written: list[str] = []
 
-    df = df.reset_index(drop=True)
-
-    for y, part in df.groupby("year"):
+    # (Global) index doesn’t matter anymore
+    for y, part in df.groupby("year", sort=True):
         dest_dir = root / f"year={int(y)}"
         dest_dir.mkdir(parents=True, exist_ok=True)
 
         out_df = part.drop(columns=["year"]) if drop_year_in_file else part
+        out_df = out_df.reset_index(drop=True)  # <- crucial
+
         dest_path = dest_dir / filename
 
-        fileio.export(out_df, str(dest_path), format="parquet")
+        # Prefer writing WITHOUT index
+        try:
+            # If FileIO supports it in your version:
+            FileIO(verbose=verbose).export(out_df, str(dest_path),
+                                           format="parquet", index=False)
+        except TypeError:
+            # Fallback: use pandas directly
+            out_df.to_parquet(dest_path, engine="pyarrow", index=False)
+
         written.append(str(dest_path))
 
     return written
 
-
+# TODO: Check possible bug. When re-running the pipeline, the changes are not reflected in the data
 def save_partitioned_pyarrow(
     df: pd.DataFrame,
     base_dir: str | Path,
@@ -120,12 +129,14 @@ def save_partitioned_pyarrow(
             raise KeyError(f"Partition column '{c}' is missing from the Arrow table schema.")
     part_schema = pa.schema(fields)
 
+    # Specify schema
+    part_schema = pa.schema([pa.field("year", pa.int32())])
+
     # Write as a Hive-partitioned dataset
     ds.write_dataset(
-        table,
-        base_dir=str(base),
+        table, (Path(base_dir)/grain),
         format="parquet",
-        partitioning=ds.partitioning(schema=part_schema, flavor="hive"),
-        existing_data_behavior=existing,
+        partitioning=ds.partitioning(part_schema, flavor="hive"),
+        existing_data_behavior="overwrite_or_ignore",
     )
     return str(base)
