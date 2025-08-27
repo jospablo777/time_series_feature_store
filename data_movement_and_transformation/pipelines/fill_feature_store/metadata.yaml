@@ -68,7 +68,7 @@ blocks:
   language: python
   name: export_weekly_tsfresh_features
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -106,7 +106,7 @@ blocks:
   language: python
   name: export_weekly_calendar_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -144,7 +144,7 @@ blocks:
   language: python
   name: export_monthly_calendar_features
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -223,7 +223,7 @@ blocks:
   language: python
   name: export_monthly_tsfresh_features
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -251,5 +251,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: fill_feature_store
-variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
 widgets: []

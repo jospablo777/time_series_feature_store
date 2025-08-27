@@ -80,5 +80,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: long_weekends_us
-variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
 widgets: []

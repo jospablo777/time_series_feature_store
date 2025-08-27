@@ -1,6 +1,8 @@
 import os
 from mage_ai.io.file import FileIO
 from pandas import DataFrame
+from utils.exporters import save_partitioned_pyarrow
+
 
 if 'data_exporter' not in globals():
     from mage_ai.data_preparation.decorators import data_exporter
@@ -20,12 +22,4 @@ def export_data_to_file(df: DataFrame, **kwargs) -> None:
     df['year'] = df[partition_column].dt.year.astype(str)
 
     base_path = '../data/features/long_weekends'
-
-    fileio = FileIO(verbose=True)
-
-    # Iterate over partitions and export each separately
-    for partition, group_df in df.groupby('year'):
-        partition_dir = os.path.join(base_path, f'year={partition}')
-        os.makedirs(partition_dir, exist_ok=True)
-        partition_filepath = os.path.join(partition_dir, f'data.parquet')
-        fileio.export(group_df.drop(columns=['year']), partition_filepath, format='parquet')
+    save_partitioned_pyarrow(df,   base_path, "")
