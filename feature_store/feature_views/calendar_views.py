@@ -45,6 +45,8 @@ calendar_weekly_fv = FeatureView(
         Field(name="length_of_long_weekend_week", dtype=Int32),
         Field(name="week_sin",                    dtype=Int32),
         Field(name="week_cos",                    dtype=Int32),
+        Field(name="month_sin",                   dtype=Int32),
+        Field(name="month_cos",                   dtype=Int32),
         Field(name="month",                       dtype=String),
         Field(name="is_january",                  dtype=Bool),
         Field(name="is_february",                 dtype=Bool),

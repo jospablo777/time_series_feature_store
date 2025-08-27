@@ -168,9 +168,15 @@ def extras_weekly(weekly_agg: pd.DataFrame, cal_w: pd.DataFrame) -> pd.DataFrame
     df["price_change_1w"]  = df.groupby(g)["retail_price_w_mean"].diff()
     df["price_drop_flag_w"] = (df["price_change_1w"] < 0).astype("boolean")
 
-    # Attach calendar
-    df = df.merge(cal_w, on="week_start", how="left") \
-           .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0})
+    # Also add month since granularity allows it
+    df["month_start"] = df["week_start"].dt.to_period("M").dt.to_timestamp()
+
+    # Attach weekly calendar (drop month_start if it exists there)
+    cal_w_merged = cal_w.drop(columns=["month_start"], errors="ignore")
+    df = (
+        df.merge(cal_w_merged, on="week_start", how="left")
+          .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0})
+    )
         
     return df
 
