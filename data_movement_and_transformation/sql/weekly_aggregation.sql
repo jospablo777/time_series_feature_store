@@ -2,7 +2,7 @@
 SELECT
   store_brand,
   liquor_type,
-  date_trunc('week',  date)::timestamp         AS week_start,
+  date_trunc('week',  date)::timestamp         AS week_start, -- DuckDB uses Mondays as week start
   STRFTIME(DATE_TRUNC('week', date), '%G-W%V') AS week_key,
   EXTRACT(YEAR FROM date)::int                 AS year,
   SUM(sale_bottles)                            AS sale_bottles_w,
