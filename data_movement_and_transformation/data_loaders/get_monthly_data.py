@@ -16,7 +16,7 @@ def load_data(*args, **kwargs):
     Returns:
         Anything (e.g. data frame, dictionary, array, int, str, etc.)
     """
-    query = read_text_file_as_docstring('sql/monthly_aggregation.sql')
+    query = read_text_file_as_docstring('sql/monthly_aggregation_no_sparsity.sql')
     monthly_data = run_duckdb_query(query=query, db_path='../data/iowa_liquor.duckdb')
 
     return monthly_data
