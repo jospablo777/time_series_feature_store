@@ -32,11 +32,11 @@ SELECT
   calendar.month_start                                 AS month_start,
   STRFTIME(calendar.month_start, '%Y-%m')              AS month_key,
   EXTRACT(YEAR FROM calendar.month_start)::INT         AS year,
-  COALESCE(agg.sale_bottles_m, 0)                      AS sale_bottles_m,
-  COALESCE(agg.sale_dollars_m, 0)                      AS sale_dollars_m,
-  COALESCE(agg.sale_liters_m, 0)                       AS sale_liters_m,
-  agg.retail_price_m_mean                              AS retail_price_m_mean,       -- COALESCE(..., 0) if you prefer
-  agg.gov_profit_margin_m_mean                         AS gov_profit_margin_m_mean   -- COALESCE(..., 0) if you prefer
+  COALESCE(agg.sale_bottles_m, 0)                      AS total_sale_bottles_m,
+  COALESCE(agg.sale_dollars_m, 0)                      AS total_sale_dollars_m,
+  COALESCE(agg.sale_liters_m, 0)                       AS total_sale_liters_m,
+  agg.retail_price_m_mean                              AS total_retail_price_m_mean,     
+  agg.gov_profit_margin_m_mean                         AS total_gov_profit_margin_m_mean  
 FROM types
 CROSS JOIN calendar
 LEFT JOIN agg
