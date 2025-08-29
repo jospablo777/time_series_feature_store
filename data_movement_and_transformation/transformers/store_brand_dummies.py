@@ -24,6 +24,10 @@ def transform(data, *args, **kwargs):
         pd.get_dummies(data, columns=["store_brand"], prefix="store_brand")
     )
 
+    data_dummies['arbitrary_date'] = pd.to_datetime("1999-01-01")
+    data_dummies['arbitrary_date'] = data_dummies['arbitrary_date'].dt.normalize()
+    data_dummies['year'] = data_dummies['arbitrary_date'].dt.year
+
     return data_dummies
 
 

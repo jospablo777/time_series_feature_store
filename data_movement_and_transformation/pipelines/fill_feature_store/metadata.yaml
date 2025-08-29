@@ -39,7 +39,8 @@ blocks:
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
-  downstream_blocks: []
+  downstream_blocks:
+  - export_store_dummies
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -52,6 +53,22 @@ blocks:
   upstream_blocks:
   - get_store_brands
   uuid: store_brand_dummies
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_store_dummies
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - store_brand_dummies
+  uuid: export_store_dummies
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
@@ -71,7 +88,8 @@ blocks:
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
-  downstream_blocks: []
+  downstream_blocks:
+  - export_liquor_dummies
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -84,6 +102,22 @@ blocks:
   upstream_blocks:
   - get_liquor_types
   uuid: liquor_type_dummies
+- all_upstream_blocks_executed: true
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: export_liquor_dummies
+  retry_config: null
+  status: executed
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - liquor_type_dummies
+  uuid: export_liquor_dummies
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
