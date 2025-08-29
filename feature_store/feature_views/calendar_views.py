@@ -9,7 +9,7 @@ from data_sources.calendar_sources import calendar_monthly_source, calendar_week
 calendar_monthly_fv = FeatureView(
     name="calendar_monthly_fv",
     entities=[store_brand, liquor_type],
-    ttl=timedelta(days=3650),
+    ttl=timedelta(days=365*15),
     schema=[
         Field(name="n_holidays_per_month",           dtype=Int32),
         Field(name="n_weekends_per_month",           dtype=Int32),
@@ -39,7 +39,7 @@ calendar_monthly_fv = FeatureView(
 calendar_weekly_fv = FeatureView(
     name="calendar_weekly_fv",
     entities=[store_brand, liquor_type],
-    ttl=timedelta(days=3650),
+    ttl=timedelta(days=365*15),
     schema=[
         Field(name="n_holidays_per_week",         dtype=Int32),
         Field(name="length_of_long_weekend_week", dtype=Int32),
