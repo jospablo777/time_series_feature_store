@@ -47,13 +47,13 @@ blocks:
   language: python
   name: store_brand_dummies
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: transformer
   upstream_blocks:
   - get_store_brands
   uuid: store_brand_dummies
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration: {}
   downstream_blocks: []
@@ -231,7 +231,8 @@ blocks:
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
-  downstream_blocks: []
+  downstream_blocks:
+  - trigger_total_sales_weekly
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -244,6 +245,22 @@ blocks:
   upstream_blocks:
   - compute_weekly_calendar_features
   uuid: export_weekly_calendar_features
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: trigger_total_sales_weekly
+  retry_config: null
+  status: updated
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - export_weekly_calendar_features
+  uuid: trigger_total_sales_weekly
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -269,7 +286,8 @@ blocks:
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
-  downstream_blocks: []
+  downstream_blocks:
+  - trigger_total_sales_monthly
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -282,6 +300,22 @@ blocks:
   upstream_blocks:
   - compute_monthly_calendar_features
   uuid: export_monthly_calendar_features
+- all_upstream_blocks_executed: false
+  color: null
+  configuration: {}
+  downstream_blocks: []
+  executor_config: null
+  executor_type: local_python
+  has_callback: false
+  language: python
+  name: trigger_total_sales_monthly
+  retry_config: null
+  status: updated
+  timeout: null
+  type: data_exporter
+  upstream_blocks:
+  - export_monthly_calendar_features
+  uuid: trigger_total_sales_monthly
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -383,5 +417,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: fill_feature_store
-variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []

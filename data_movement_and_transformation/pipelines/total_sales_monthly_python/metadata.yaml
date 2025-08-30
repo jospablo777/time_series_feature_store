@@ -4,47 +4,39 @@ blocks:
   configuration:
     data_provider: duckdb
     data_provider_profile: default
-    dbt: {}
-    disable_query_preprocessing: false
     export_write_policy: append
-    limit: 1000
-    use_raw_sql: true
   downstream_blocks:
   - export_total_sales_by_liquor_monthly
   executor_config: null
   executor_type: local_python
   has_callback: false
-  language: sql
-  name: get_total_sales_by_liquor_monthly
+  language: python
+  name: get_total_sales_by_liquor_monthly_python
   retry_config: null
   status: executed
   timeout: null
   type: data_loader
   upstream_blocks: []
-  uuid: get_total_sales_by_liquor_monthly
+  uuid: get_total_sales_by_liquor_monthly_python
 - all_upstream_blocks_executed: true
   color: null
   configuration:
     data_provider: duckdb
     data_provider_profile: default
-    dbt: {}
-    disable_query_preprocessing: false
     export_write_policy: append
-    limit: 1000
-    use_raw_sql: true
   downstream_blocks:
   - export_total_sales_by_store_monthly
   executor_config: null
   executor_type: local_python
   has_callback: false
-  language: sql
-  name: get_total_sales_by_store_monthly
+  language: python
+  name: get_total_sales_by_store_monthly_python
   retry_config: null
   status: executed
   timeout: null
   type: data_loader
   upstream_blocks: []
-  uuid: get_total_sales_by_store_monthly
+  uuid: get_total_sales_by_store_monthly_python
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -62,7 +54,7 @@ blocks:
   timeout: null
   type: data_exporter
   upstream_blocks:
-  - get_total_sales_by_store_monthly
+  - get_total_sales_by_store_monthly_python
   uuid: export_total_sales_by_store_monthly
 - all_upstream_blocks_executed: true
   color: null
@@ -81,7 +73,7 @@ blocks:
   timeout: null
   type: data_exporter
   upstream_blocks:
-  - get_total_sales_by_liquor_monthly
+  - get_total_sales_by_liquor_monthly_python
   uuid: export_total_sales_by_liquor_monthly
 cache_block_output_in_memory: false
 callbacks: []
@@ -94,7 +86,7 @@ executor_config: {}
 executor_count: 1
 executor_type: null
 extensions: {}
-name: total_sales_monthly
+name: total_sales_monthly_python
 notification_config: {}
 remote_variables_dir: null
 retry_config: {}
@@ -104,6 +96,6 @@ settings:
 spark_config: {}
 tags: []
 type: python
-uuid: total_sales_monthly
-variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
+uuid: total_sales_monthly_python
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []

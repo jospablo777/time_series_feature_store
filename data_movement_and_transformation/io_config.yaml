@@ -7,3 +7,6 @@
 version: 0.1.1
 default:
   DUCKDB_DATABASE: ../data/iowa_liquor.duckdb
+
+readonly:
+  DUCKDB_DATABASE: ../data/iowa_liquor.duckdb;ACCESS_MODE=READ_ONLY

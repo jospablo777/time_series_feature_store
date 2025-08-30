@@ -36,7 +36,6 @@ def transform(data, *args, **kwargs):
         .str.replace(r"[^0-9a-zA-Z_]", "", regex=True)  # drop special chars, keep letters, numbers, and _
         .str.lower()                                    # convert to lowercase
     )
-    print(data_dummies.columns)
 
     return data_dummies
 
