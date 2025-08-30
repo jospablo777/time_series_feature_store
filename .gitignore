@@ -142,6 +142,7 @@ docker-compose.override.yml
 # -------------------------
 # CatBoost
 */catboost_info/*
+catboost_training.json
 
 # -------------------------
 # R related
@@ -242,6 +243,8 @@ DO_NOT_COMMIT
 # Data
 *.db
 data/
+*.tsv
+*.tfevents
 
 # -------------------------
 # Others
