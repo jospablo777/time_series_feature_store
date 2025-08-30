@@ -32,11 +32,11 @@ SELECT
   c.week_start                                             AS week_start,     -- Monday week start (DuckDB)
   STRFTIME(c.week_start, '%G-W%V')                         AS week_key,
   EXTRACT(YEAR FROM c.week_start)::INT                     AS year,
-  COALESCE(a.sale_bottles_w, 0)                            AS total_sale_bottles_w,
-  COALESCE(a.sale_dollars_w, 0)                            AS total_sale_dollars_w,
-  COALESCE(a.sale_liters_w, 0)                             AS total_sale_liters_w,
-  a.retail_price_w_mean                                    AS total_retail_price_w_mean,      
-  a.gov_profit_margin_w_mean                               AS total_gov_profit_margin_w_mean  
+  COALESCE(a.sale_bottles_w, 0)                            AS sale_bottles_w,
+  COALESCE(a.sale_dollars_w, 0)                            AS sale_dollars_w,
+  COALESCE(a.sale_liters_w, 0)                             AS sale_liters_w,
+  a.retail_price_w_mean                                    AS retail_price_w_mean,      
+  a.gov_profit_margin_w_mean                               AS gov_profit_margin_w_mean  
 FROM types AS t
 CROSS JOIN calendar AS c
 LEFT JOIN agg AS a
