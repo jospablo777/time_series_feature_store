@@ -28,6 +28,16 @@ def transform(data, *args, **kwargs):
     data_dummies['arbitrary_date'] = data_dummies['arbitrary_date'].dt.normalize()
     data_dummies['year'] = data_dummies['arbitrary_date'].dt.year
 
+    # Clean column names: keep letters, numbers, and underscores
+    data_dummies.columns = (
+        data_dummies.columns
+        .str.strip()                                    # remove leading/trailing spaces
+        .str.replace(r"\s+", "_", regex=True)           # spaces to underscores
+        .str.replace(r"[^0-9a-zA-Z_]", "", regex=True)  # drop special chars, keep letters, numbers, and _
+        .str.lower()                                    # convert to lowercase
+    )
+    print(data_dummies.columns)
+
     return data_dummies
 
 
