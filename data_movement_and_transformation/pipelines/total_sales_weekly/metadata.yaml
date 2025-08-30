@@ -26,7 +26,7 @@ blocks:
   type: data_loader
   upstream_blocks: []
   uuid: get_total_sales_by_liquor_weekly
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration:
     data_provider: duckdb
@@ -68,12 +68,12 @@ blocks:
   language: sql
   name: get_total_sales_by_store_weekly
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_loader
   upstream_blocks: []
   uuid: get_total_sales_by_store_weekly
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration:
     data_provider: duckdb

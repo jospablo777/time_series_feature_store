@@ -53,7 +53,7 @@ blocks:
   upstream_blocks:
   - get_store_brands
   uuid: store_brand_dummies
-- all_upstream_blocks_executed: true
+- all_upstream_blocks_executed: false
   color: null
   configuration: {}
   downstream_blocks: []
