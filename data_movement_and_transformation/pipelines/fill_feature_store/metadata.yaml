@@ -53,7 +53,7 @@ blocks:
   upstream_blocks:
   - get_store_brands
   uuid: store_brand_dummies
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
   downstream_blocks: []
@@ -200,7 +200,7 @@ blocks:
   language: python
   name: export_weekly_tsfresh_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -355,7 +355,7 @@ blocks:
   language: python
   name: export_monthly_tsfresh_features
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_exporter
   upstream_blocks:
