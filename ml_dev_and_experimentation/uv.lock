@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = ">=3.12.10, <3.13"
 
 [[package]]
@@ -1383,7 +1383,7 @@ requires-dist = [
     { name = "mlflow", specifier = ">=3.1.1" },
     { name = "pycatch22", specifier = ">=0.4.5" },
     { name = "scikit-learn", specifier = ">=1.7.1" },
-    { name = "skforecast", specifier = ">=0.16.0" },
+    { name = "skforecast", specifier = ">=0.17.0" },
     { name = "sktime", specifier = ">=0.38.4" },
     { name = "torch", specifier = ">=2.7.1" },
     { name = "tsfel", specifier = ">=0.1.9" },
@@ -2493,7 +2493,7 @@ wheels = [
 
 [[package]]
 name = "skforecast"
-version = "0.16.0"
+version = "0.17.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "joblib" },
@@ -2505,9 +2505,9 @@ dependencies = [
     { name = "scikit-learn" },
     { name = "tqdm" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/5b/68/e6234eea6d0e990f9749310fa61d3683d20a86b536774db29ba3993cba42/skforecast-0.16.0.tar.gz", hash = "sha256:a5bb7f3628c3d79895fda8f6c43e384f446bcf6704323313409773e0d300e322", size = 642790, upload-time = "2025-05-01T18:54:53.841Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/1d/f6/b4cad941dfe25ae25bfb84c4c012caec6b4791d2893e7d0874617730d7ed/skforecast-0.17.0.tar.gz", hash = "sha256:8d87cf7d797cc00ab0854cc16e89b64cb0db2ebb5b62a990c84cc3c87dcb28d4", size = 681487, upload-time = "2025-08-11T14:48:59.472Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/75/2a/a5098a8d3d4378a0e5939613d39b93ce6d6348c1ee305114221579c4b6dd/skforecast-0.16.0-py3-none-any.whl", hash = "sha256:76808fd5df697356500bbf242ec53f2ce9157809dbccf2f4d0f4f632e8817efe", size = 814976, upload-time = "2025-05-01T18:54:50.82Z" },
+    { url = "https://files.pythonhosted.org/packages/e1/0f/ec7c0ee8992ee58036e6578e0c85c1cdb02b3dfa1a3f45728742f1ce2287/skforecast-0.17.0-py3-none-any.whl", hash = "sha256:8fd08a00b661fc779cba1627b59fa054845914ebede1c630b0521f02e069ff12", size = 851409, upload-time = "2025-08-11T14:48:57.366Z" },
 ]
 
 [[package]]
