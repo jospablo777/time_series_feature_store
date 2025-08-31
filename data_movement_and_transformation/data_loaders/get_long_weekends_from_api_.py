@@ -28,7 +28,7 @@ def load_data_from_api(latest_year: int | None = None, *args, **kwargs):
 
     current_year = date.today().year
     start_year   = 1990 if latest_year is None else latest_year
-    years_to_pull = range(start_year, current_year + 1)
+    years_to_pull = range(start_year, current_year + 5)
     
     frames = []
     for yr in years_to_pull:

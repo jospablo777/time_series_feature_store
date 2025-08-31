@@ -51,7 +51,7 @@ blocks:
   language: python
   name: export_long_weekends
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: data_exporter
   upstream_blocks:
@@ -80,5 +80,5 @@ spark_config: {}
 tags: []
 type: python
 uuid: long_weekends_us
-variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
+variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
 widgets: []
