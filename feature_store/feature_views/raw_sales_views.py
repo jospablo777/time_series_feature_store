@@ -1,6 +1,6 @@
 from datetime import timedelta
 from feast import FeatureView, Field
-from feast.types import  Float32
+from feast.types import  Float32, String
 from entities import store_brand, liquor_type
 from data_sources.raw_sales_sources import (raw_sales_monthly_source, 
                                             raw_sales_weekly_source, 
@@ -32,6 +32,7 @@ raw_sales_weekly_fv = FeatureView(
     entities=[store_brand, liquor_type],
     ttl=timedelta(days=365*15),
     schema=[
+        Field(name="unique_id",                  dtype=String),
         Field(name="sale_bottles_w",             dtype=Float32),
         Field(name="sale_dollars_w",             dtype=Float32),
         Field(name="sale_liters_w",              dtype=Float32),

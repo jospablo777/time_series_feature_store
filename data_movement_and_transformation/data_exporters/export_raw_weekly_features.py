@@ -13,7 +13,7 @@ def export_data_to_file(df: DataFrame, **kwargs) -> None:
 
     Docs: https://docs.mage.ai/design/data-loading#fileio
     """
-    df = df[['store_brand', 'liquor_type', 'week_start', 
+    df = df[['store_brand', 'liquor_type', 'unique_id', 'week_start', 
             'sale_bottles_w', 'sale_dollars_w', 'sale_liters_w', 
             'retail_price_w_mean', 'gov_profit_margin_w_mean', 'year']]
 

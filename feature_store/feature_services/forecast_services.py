@@ -30,3 +30,33 @@ weekly_forecast_full_fs = FeatureService(
               liquor_type_dummies_fv, 
               store_brand_dummies_fv],
 )
+
+CALENDAR_WEEKLY_FEATURES = [
+    "n_holidays_per_week",
+    "length_of_long_weekend_week",
+    "week_sin",
+    "week_cos",
+    "month_sin",
+    "month_cos",
+    "is_january",
+    "is_february",
+    "is_march",
+    "is_april",
+    "is_may",
+    "is_june",
+    "is_july",
+    "is_august",
+    "is_september",
+    "is_october",
+    "is_november",
+    "is_december",
+]
+
+weekly_forecast_future_known_fs = FeatureService(
+    name="weekly_forecast_future_known_fs",
+    features= [liquor_type_dummies_fv, 
+               store_brand_dummies_fv,
+               calendar_weekly_fv[CALENDAR_WEEKLY_FEATURES],
+               raw_sales_weekly_fv[['sale_bottles_w', 'unique_id']] # "Label", serie we want to forecast
+               ],
+)
