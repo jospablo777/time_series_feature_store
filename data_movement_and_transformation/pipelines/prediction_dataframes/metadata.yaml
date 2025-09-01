@@ -1,0 +1,7 @@
+created_at: '2025-09-01 00:46:54.388405+00:00'
+description: 'Data frames with information we know from the future. These are the
+  exogenous variables which are needed to predict future. '
+name: prediction_dataframes
+tags: []
+type: python
+uuid: prediction_dataframes
