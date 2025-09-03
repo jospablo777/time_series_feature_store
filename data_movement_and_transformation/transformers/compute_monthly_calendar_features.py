@@ -23,10 +23,11 @@ def transform(monthly_data, holidays, long_weekends, *args, **kwargs):
     """
     # Calendar features
     cal_m   = calendar_monthly(holidays, long_weekends)
-    extra_m = extras_monthly(monthly_data, cal_m)
-    extra_m = add_cyclical(extra_m)
+    #extra_m = extras_monthly(monthly_data, cal_m) # TODO: remove line
+    cyclical_m = add_cyclical(cal_m)
+    cyclical_m["year"] = cyclical_m.month_start.dt.year
 
-    return extra_m
+    return cyclical_m
 
 
 @test
