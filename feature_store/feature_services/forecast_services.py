@@ -60,3 +60,12 @@ weekly_forecast_future_known_fs = FeatureService(
                raw_sales_weekly_fv[['sale_bottles_w', 'unique_id']] # "Label", serie we want to forecast
                ],
 )
+
+weekly_forecast_future_known_prediction_fs = FeatureService(
+    name="weekly_forecast_future_known_prediction_fs",
+    features= [liquor_type_dummies_fv, 
+               store_brand_dummies_fv,
+               calendar_weekly_fv[CALENDAR_WEEKLY_FEATURES],
+               raw_sales_weekly_fv[['unique_id']] # We exclude the label, but keep the ID for easiness
+               ]
+)
