@@ -1,5 +1,5 @@
 version = 1
-revision = 2
+revision = 3
 requires-python = ">=3.12.10, <3.13"
 
 [[package]]
@@ -511,7 +511,7 @@ wheels = [
 
 [[package]]
 name = "feast"
-version = "0.52.0"
+version = "0.53.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "bigtree" },
@@ -544,9 +544,9 @@ dependencies = [
     { name = "uvicorn", extra = ["standard"] },
     { name = "uvicorn-worker" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/d5/57/8c1da5172b01896be6a0664ef16a1b843ca70c3afeba7f96a7d7737b24cb/feast-0.52.0.tar.gz", hash = "sha256:d10846e66c6f333713f9c954c3b06660404eb998902387345511084c9d279471", size = 6077882, upload-time = "2025-08-14T13:29:58.876Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/45/c8/e74551652c60322bd5513c57f319a620d2ad956263de4e8777b3182b951d/feast-0.53.0.tar.gz", hash = "sha256:0cc5b4bf273f01cb555e98d02b549f8c5641642737d6bca0ce80493fd78b8f07", size = 6088015, upload-time = "2025-08-30T04:08:50.967Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/43/a7/976d8658716b863b8571b1474471095e510d47016ffb68a9d4c3d06a4e9d/feast-0.52.0-py2.py3-none-any.whl", hash = "sha256:c162d26c338e982818ea257e689ac2fb4ecec6bdb68bd5f39e2f7e97dc59f924", size = 7560900, upload-time = "2025-08-14T13:29:56.578Z" },
+    { url = "https://files.pythonhosted.org/packages/37/f3/5cddcbada3d0bc74d3801a0dbc60a049a6e700fb956c11eb56c01f4f5600/feast-0.53.0-py2.py3-none-any.whl", hash = "sha256:6c6972f6507b77518baf4dd637bbbe68c1a74700b5aefcab05447b12ff124db9", size = 7572217, upload-time = "2025-08-30T04:08:48.315Z" },
 ]
 
 [package.optional-dependencies]
@@ -1393,7 +1393,7 @@ dependencies = [
 requires-dist = [
     { name = "catboost", specifier = ">=1.2.8" },
     { name = "duckdb", specifier = ">=1.3.2" },
-    { name = "feast", extras = ["duckdb"], specifier = ">=0.52" },
+    { name = "feast", extras = ["duckdb"], specifier = ">=0.53" },
     { name = "ipykernel", specifier = ">=6.29.5" },
     { name = "jupyter", specifier = ">=1.1.1" },
     { name = "jupyterlab", specifier = ">=4.4.6" },
