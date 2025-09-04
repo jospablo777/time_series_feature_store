@@ -238,6 +238,9 @@ DO_NOT_COMMIT
 # DuckDB databases
 *.duckdb
 *.duckdb.wal
+# DuckDB temp spill blocks
+**/duckdb_temp_block-*.block
+**/duckdb_temp_storage*.tmp
 
 # -------------------------
 # Data
