@@ -452,7 +452,7 @@ dependencies = [
 [package.metadata]
 requires-dist = [
     { name = "duckdb", specifier = ">=1.3.2" },
-    { name = "mage-ai", specifier = ">=0.9.76" },
+    { name = "mage-ai", specifier = ">=0.9.77" },
     { name = "pycatch22", specifier = ">=0.4.5" },
     { name = "stumpy", specifier = ">=1.13.0" },
     { name = "tsfel", specifier = ">=0.1.9" },
@@ -1185,7 +1185,7 @@ wheels = [
 
 [[package]]
 name = "mage-ai"
-version = "0.9.76"
+version = "0.9.77"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "aiofiles" },
@@ -1244,9 +1244,9 @@ dependencies = [
     { name = "watchdog" },
     { name = "werkzeug" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/85/d1/ab4f74a2a365609e2110a95cfa6d8d9192e57fb528073a5ff272b46324ad/mage_ai-0.9.76.tar.gz", hash = "sha256:ca72856e7111477f078226e4cbcb3c6f59ce49202afa09d7cd0c79aeedd6855a", size = 38092437, upload-time = "2025-03-31T23:12:48.241Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/40/f3/b1646789126aaaf397e3d9dfcf648acd0495b911d03fe2ad2fea7eddc419/mage_ai-0.9.77.tar.gz", hash = "sha256:18b5ef6ec46d3ee1880031f12c8874ff731ef8a96d12fbf32c8c07e6cc409432", size = 38090192, upload-time = "2025-09-03T06:00:29.763Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/7e/fb/b1632e6aec3a93d92f94e1e0929d417ae4d5ed946efdb472172490abfe69/mage_ai-0.9.76-py3-none-any.whl", hash = "sha256:96ace553c885f3113ed496c90b6309f607bec767a317a2425651b1e06330e75c", size = 39917325, upload-time = "2025-03-31T23:12:44.386Z" },
+    { url = "https://files.pythonhosted.org/packages/f9/89/c52e32a2c22447cda214fd0c0aac87b158049840317f475d8dcf4976a0e6/mage_ai-0.9.77-py3-none-any.whl", hash = "sha256:25a9e9bc6f38c65073424e36dc464866cca41a411f8575afbe6f98c9db2495ff", size = 39920751, upload-time = "2025-09-03T06:00:24.9Z" },
 ]
 
 [[package]]
@@ -1645,15 +1645,16 @@ wheels = [
 
 [[package]]
 name = "polars"
-version = "0.19.1"
+version = "1.29.0"
 source = { registry = "https://pypi.org/simple" }
-sdist = { url = "https://files.pythonhosted.org/packages/ba/13/8dd809330ee9845ac2a16f876bf1c1669f2c781e291bf94072d357e434f0/polars-0.19.1.tar.gz", hash = "sha256:d14be16d49a2342a04c147360ead3a26ac54c4f10e917f422c43ddb365aede90", size = 1908812, upload-time = "2023-09-01T06:06:49.851Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/0b/92/8d0e80fef779a392b1a736b554ffba62403026bad7df8a9de8b61dce018f/polars-1.29.0.tar.gz", hash = "sha256:d2acb71fce1ff0ea76db5f648abd91a7a6c460fafabce9a2e8175184efa00d02", size = 4582973, upload-time = "2025-04-30T20:57:22.46Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/56/34/52b26dc041011876731adb7b737c6872c02eb8fcbbc4fc06a13d749ac5ea/polars-0.19.1-cp38-abi3-macosx_10_7_x86_64.whl", hash = "sha256:4430232b111de1930a99b9ece9e5ab87d77d097def673e05a63a40fc3994eae2", size = 18946348, upload-time = "2023-09-01T06:23:59.434Z" },
-    { url = "https://files.pythonhosted.org/packages/61/02/6def1454edc4736db8be834817e70edbd30a2d2b80de9bc93079f16d708d/polars-0.19.1-cp38-abi3-macosx_11_0_arm64.whl", hash = "sha256:492ab0dfd9f91d71265875f95d1069cb8c74804429324272151ac80db85dd4a7", size = 16566765, upload-time = "2023-09-01T06:21:24.197Z" },
-    { url = "https://files.pythonhosted.org/packages/0f/1e/9e532375b93d7748033ba4779cbfd00da62a411e88cc4159900ba1e33f9e/polars-0.19.1-cp38-abi3-manylinux_2_17_aarch64.manylinux2014_aarch64.whl", hash = "sha256:3db6c222331590395c631e9f026e90252e5793127e9f3b8ae997603cd75851dd", size = 17171018, upload-time = "2023-09-01T06:04:26.967Z" },
-    { url = "https://files.pythonhosted.org/packages/fc/17/da579ebe04b1873e8700901caded4aacb43c5066999a436ffa2663421021/polars-0.19.1-cp38-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:787f49ed29486a12a892efba35b8cc38c09c3a0affca385f5e1b9707049f9dd7", size = 19399212, upload-time = "2023-09-01T06:06:46.279Z" },
-    { url = "https://files.pythonhosted.org/packages/93/1a/c7cac155d50cfbed7ee5d37f688bc174d4ca76c6852e4a16ceec4f7903c5/polars-0.19.1-cp38-abi3-win_amd64.whl", hash = "sha256:b278a37c491939016b74fae8f7258c33bc2844885329f472c8000cb661202c3c", size = 20107484, upload-time = "2023-09-01T06:20:55.296Z" },
+    { url = "https://files.pythonhosted.org/packages/e7/5f/b277179cfce1258fecf4ad73cf627f670be41fdf088727090f68ca9c96ff/polars-1.29.0-cp39-abi3-macosx_10_12_x86_64.whl", hash = "sha256:d053ee3217df31468caf2f5ddb9fd0f3a94fd42afdf7d9abe23d9d424adca02b", size = 34206809, upload-time = "2025-04-30T20:56:14.744Z" },
+    { url = "https://files.pythonhosted.org/packages/34/e7/634e5cb55ce8bef23ac8ad8e3834c9045f4b3cbdff1fb9e7826d864436e6/polars-1.29.0-cp39-abi3-macosx_11_0_arm64.whl", hash = "sha256:14131078e365eae5ccda3e67383cd43c0c0598d7f760bdf1cb4082566c5494ce", size = 31100055, upload-time = "2025-04-30T20:56:19.43Z" },
+    { url = "https://files.pythonhosted.org/packages/50/15/0e9072e410731980ebc567c60a0a5f02bc2183310e48704ef83682cdd54c/polars-1.29.0-cp39-abi3-manylinux_2_17_x86_64.manylinux2014_x86_64.whl", hash = "sha256:54f6902da333f99208b8d27765d580ba0299b412787c0564275912122c228e40", size = 34828438, upload-time = "2025-04-30T20:56:22.839Z" },
+    { url = "https://files.pythonhosted.org/packages/69/c0/90fcaac5c95aa225b3899698289c0424d429ef72248b593f15294f95a35e/polars-1.29.0-cp39-abi3-manylinux_2_24_aarch64.whl", hash = "sha256:7a0ac6a11088279af4d715f4b58068835f551fa5368504a53401743006115e78", size = 32073830, upload-time = "2025-04-30T20:56:26.742Z" },
+    { url = "https://files.pythonhosted.org/packages/17/ed/e5e570e22a03549a3c5397035a006b2c6343856a9fd15cccb5db39bdfa0a/polars-1.29.0-cp39-abi3-win_amd64.whl", hash = "sha256:f5aac4656e58b1e12f9481950981ef68b5b0e53dd4903bd72472efd2d09a74c8", size = 34971841, upload-time = "2025-04-30T20:56:29.953Z" },
+    { url = "https://files.pythonhosted.org/packages/45/fd/9039f609d76b3ebb13777f289502a00b52709aea5c35aed01d1090ac142f/polars-1.29.0-cp39-abi3-win_arm64.whl", hash = "sha256:0c105b07b980b77fe88c3200b015bf4695e53185385f0f244c13e2d1027c7bbf", size = 31298689, upload-time = "2025-04-30T20:56:33.449Z" },
 ]
 
 [[package]]
