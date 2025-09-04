@@ -158,26 +158,14 @@ def extras_weekly(weekly_agg: pd.DataFrame, cal_w: pd.DataFrame) -> pd.DataFrame
     g = ["store_brand", "liquor_type"]
     df = weekly_agg.sort_values(g + ["week_start"]).copy()
 
-    for col in ["sale_bottles_w", "sale_dollars_w", "sale_liters_w"]:
-        df[f"{col}_lag_1"]       = df.groupby(g)[col].shift(1)
-        df[f"{col}_lag_4"]       = df.groupby(g)[col].shift(4)
-        df[f"{col}_roll4_mean"]  = df.groupby(g)[col].rolling(4,  min_periods=2).mean().reset_index(level=g, drop=True)
-        df[f"{col}_roll12_mean"] = df.groupby(g)[col].rolling(12, min_periods=4).mean().reset_index(level=g, drop=True)
-        df[f"{col}_roll12_std"]  = df.groupby(g)[col].rolling(12, min_periods=4).std().reset_index(level=g, drop=True)
+    # Month convenience + calendar merge
+    df["month_start"] = pd.to_datetime(df["week_start"]).dt.to_period("M").dt.to_timestamp()
 
-    df["price_change_1w"]  = df.groupby(g)["retail_price_w_mean"].diff()
-    df["price_drop_flag_w"] = (df["price_change_1w"] < 0).astype("boolean")
-
-    # Also add month since granularity allows it
-    df["month_start"] = df["week_start"].dt.to_period("M").dt.to_timestamp()
-
-    # Attach weekly calendar (drop month_start if it exists there)
     cal_w_merged = cal_w.drop(columns=["month_start"], errors="ignore")
     df = (
         df.merge(cal_w_merged, on="week_start", how="left")
           .fillna({"n_holidays_per_week": 0, "length_of_long_weekend_week": 0})
     )
-        
     return df
 
 def extras_monthly(monthly_agg: pd.DataFrame, cal_m: pd.DataFrame) -> pd.DataFrame:
@@ -190,23 +178,16 @@ def extras_monthly(monthly_agg: pd.DataFrame, cal_m: pd.DataFrame) -> pd.DataFra
     g = ["store_brand", "liquor_type"]
     df = monthly_agg.sort_values(g + ["month_start"]).copy()
 
-    for col in ["sale_bottles_m", "sale_dollars_m", "sale_liters_m"]:
-        df[f"{col}_lag_1"]       = df.groupby(g)[col].shift(1)
-        df[f"{col}_lag_12"]      = df.groupby(g)[col].shift(12)
-        df[f"{col}_roll3_mean"]  = df.groupby(g)[col].rolling(3,  min_periods=2).mean().reset_index(level=g, drop=True)
-        df[f"{col}_roll12_mean"] = df.groupby(g)[col].rolling(12, min_periods=4).mean().reset_index(level=g, drop=True)
-        df[f"{col}_roll12_std"]  = df.groupby(g)[col].rolling(12, min_periods=4).std().reset_index(level=g, drop=True)
-
-    df["price_change_1m"]   = df.groupby(g)["retail_price_m_mean"].diff()
-    df["price_drop_flag_m"] = (df["price_change_1m"] < 0).astype("boolean")
-
-    df = df.merge(cal_m.drop(columns="year", errors="ignore"), on="month_start", how="left").fillna({
+    df = df.merge(
+        cal_m.drop(columns="year", errors="ignore"),
+        on="month_start",
+        how="left"
+    ).fillna({
         "n_holidays_per_month": 0,
         "n_weekends_per_month": 0,
         "length_of_long_weekend_month": 0,
         "n_long_weekend_month": 0,
     })
-
     return df
 
 

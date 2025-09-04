@@ -23,9 +23,8 @@ def transform(weekly_data, holidays, long_weekends, *args, **kwargs):
     """
     # Calendar features
     cal_w   = calendar_weekly(holidays, long_weekends)
-    #extra_w = extras_weekly(weekly_data, cal_w) # TODO: This line must be removed
-    cyclical_w = add_cyclical(cal_w)
-    cyclical_w["year"] = cyclical_w.week_start.dt.year
+    extra_w = extras_weekly(weekly_data, cal_w) # TODO: This line must be removed
+    cyclical_w = add_cyclical(extra_w)
 
     return cyclical_w
 
