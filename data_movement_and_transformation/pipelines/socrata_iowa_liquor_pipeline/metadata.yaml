@@ -48,7 +48,7 @@ blocks:
   language: python
   name: product_transformations
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: transformer
   upstream_blocks:
@@ -65,7 +65,7 @@ blocks:
   language: python
   name: store_brand
   retry_config: null
-  status: updated
+  status: executed
   timeout: null
   type: transformer
   upstream_blocks:
@@ -226,5 +226,5 @@ uuid: socrata_iowa_liquor_pipeline
 variables:
   DATASET_ID: m3tr-qhgy
   DOMAIN: data.iowa.gov
-variables_dir: /home/jose-p/.mage_data/data_movement_and_transformation
+variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
 widgets: []

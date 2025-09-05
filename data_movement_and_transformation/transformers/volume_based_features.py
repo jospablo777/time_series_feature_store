@@ -20,18 +20,15 @@ def transform_volume(data, *args, **kwargs):
     Returns:
         data (pl.DataFrame): a data frame with new variables added.
     """
-    data = data.with_columns(
-        # Volume ordered
-        (
-            (pl.col("bottle_volume_ml") * pl.col("sale_bottles")) /
-            1000 # mL in a Liter
-        ).alias("total_volume_ordered_L"),
-        # Volume/revenue ratio
-        (
-            pl.col("sale_liters") / pl.col("sale_dollars")
-        ).alias("volume_to_revenue_ratio")
-        
+    volml   = pl.col("bottle_volume_ml")
+    bottles = pl.col("sale_bottles")
+    liters  = pl.col("sale_liters")
+    dollars = pl.col("sale_dollars")
 
+    data = data.with_columns(
+        # mL → L
+        total_volume_ordered_L     = (volml * bottles) / 1000.0,
+        volume_to_revenue_ratio    = liters / dollars,
     )
 
     print("Volume-based features, computed.")
@@ -51,7 +48,7 @@ def test_total_volume_output(output, *args) -> None:
     Test the new total_volume_ordered_L column.
     """
     assert output.get_column("total_volume_ordered_L") is not None, 'The column total_volume_ordered_L is undefined'
-    assert output.get_column("total_volume_ordered_L").dtype is pl.Float32, "The new variable type doesn't match"
+    assert output.get_column("total_volume_ordered_L").dtype == pl.Float32, "The new variable type doesn't match"
 
 @test
 def test_volume_to_revenue_output(output, *args) -> None:
@@ -59,4 +56,4 @@ def test_volume_to_revenue_output(output, *args) -> None:
     Test the new volume_to_revenue_ratio column.
     """
     assert output.get_column("volume_to_revenue_ratio") is not None, 'The column volume_to_revenue_ratio is undefined'
-    assert output.get_column("volume_to_revenue_ratio").dtype is pl.Float32, "The new variable type doesn't match"
+    assert output.get_column("volume_to_revenue_ratio").dtype == pl.Float32, "The new variable type doesn't match"

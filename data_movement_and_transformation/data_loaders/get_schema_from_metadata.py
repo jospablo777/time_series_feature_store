@@ -8,8 +8,8 @@ if 'test' not in globals():
 
 # Map API data types to polars types
 SODA_TO_POLARS = {
-    "text": pl.Utf8,
-    "number": pl.Float32,  # Use Float64 to handle both integers and floats
+    "text": pl.String,
+    "number": pl.Float32,  # Use Float32 to handle both integers and floats
     "calendar_date": pl.Datetime("us"),
     "floating_timestamp": pl.Datetime("us"),  # Microsecond precision
 }
@@ -41,10 +41,10 @@ def load_data_schema_from_api(*args, **kwargs):
     metadata = response.json()
     columns = metadata.get("columns", [])
     schema = {
-        col["fieldName"]: SODA_TO_POLARS.get(col["dataTypeName"], pl.Utf8)
+        (col.get("fieldName") or col.get("name")): SODA_TO_POLARS.get(col.get("dataTypeName") or col.get("type"), pl.String)
         for col in columns
-        if not col["fieldName"].startswith(":@computed_") # Filters out columns that are not ins the data
-        }
+        if not ((col.get("fieldName") or col.get("name")) or "").startswith(":@computed_")
+    }
     
     return schema
 

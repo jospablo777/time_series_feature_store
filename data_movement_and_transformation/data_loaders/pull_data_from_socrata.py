@@ -10,7 +10,7 @@ if 'data_loader' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-
+from utils.mage import json_safe_temporals
 
 @data_loader
 def load_data_from_api(schema, 
@@ -45,11 +45,11 @@ def load_data_from_api(schema,
     # The first load into the local DB is symbolized with last_year_in_local_db == 0
     if (last_year_in_local_db != records_per_year["year"].max()) & last_year_in_local_db != 0:
         # We're limiting to five years per job so our machine dont explode
-        records_per_year = records_per_year.sort("year").head(6)
+        records_per_year = records_per_year.sort("year").head(5)
         records_per_year = records_per_year.filter(pl.col("year") != last_year_in_local_db) # Excludes last year to avoid a redundant fetch
     
     # We're limiting to five years per job so our machine dont explode
-    records_per_year = records_per_year.sort("year").head(5)
+    records_per_year = records_per_year.sort("year").head(4)
 
     # Years we will request to the API
     requests_list = records_per_year["url"].to_list()
@@ -95,7 +95,9 @@ def load_data_from_api(schema,
                 print(f"Error processing URL {url}: {e}")
 
     # Combine all fetched data
-    all_pulled_data = pl.concat(df_list, how="vertical")
+    all_pulled_data = json_safe_temporals(pl.concat(df_list, how="vertical"))
+    # json_safe_temporals is a temporal solution to serialization problem (Mage 0.9.77)
+    
 
     return all_pulled_data
 
