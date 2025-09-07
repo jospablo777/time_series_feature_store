@@ -16,6 +16,7 @@ dependencies = [
     "mlforecast>=1.0.2",
     "pycatch22>=0.4.5",
     "scikit-learn>=1.7.1",
+    "seaborn>=0.11,<0.14",
     "skforecast>=0.17.0",
     "sktime>=0.38.4",
     "torch>=2.7.1",
