@@ -158,3 +158,65 @@ def plot_history_forecast_actuals(
     fig.suptitle(title or "History, forecast, and actuals", y=1.02)
     fig.tight_layout()
     return fig, axes
+
+# Plot time series
+def plot_liquors_by_store(wide, stores=None, ncols=3, sharey=False, legend='outside'):
+    """
+    wide: DataFrame indexed by time. Columns like 'store_brand|liquor_type'.
+    stores: list of store names to plot (default: all found).
+    ncols: number of subplot columns.
+    sharey: share Y axis across subplots.
+    legend: 'inside' per-axes legend or 'outside' single figure legend.
+    """
+    # keep only columns with the delimiter
+    value_cols = [c for c in wide.columns if isinstance(c, str) and '|' in c]
+    if not value_cols:
+        raise ValueError("No 'store|liquor' columns found in `wide`.")
+
+    # build MultiIndex columns: level 0 = store, level 1 = liquor
+    parts = [c.split('|', 1) for c in value_cols]
+    dfv = wide[value_cols].copy()
+    dfv.columns = pd.MultiIndex.from_tuples(parts, names=['store', 'liquor'])
+
+    # which stores?
+    all_stores = dfv.columns.get_level_values('store').unique().tolist()
+    stores = all_stores if stores is None else [s for s in stores if s in all_stores]
+    if not stores:
+        raise ValueError("No matching stores to plot.")
+
+    # consistent colors per liquor across all subplots
+    all_liquors = sorted(dfv.columns.get_level_values('liquor').unique())
+    base_colors = plt.rcParams['axes.prop_cycle'].by_key()['color']
+    color_map = {liq: base_colors[i % len(base_colors)] for i, liq in enumerate(all_liquors)}
+
+    # figure layout
+    n = len(stores)
+    ncols = max(1, min(ncols, n))
+    nrows = math.ceil(n / ncols)
+    fig, axs = plt.subplots(nrows, ncols, figsize=(6*ncols, 2.2*nrows),
+                            sharex=True, sharey=sharey)
+    axs = np.atleast_1d(axs).ravel()
+
+    for i, store in enumerate(stores):
+        ax = axs[i]
+        sub = dfv.xs(store, axis=1, level='store')   # columns = liquor types
+        for liq in sub.columns:
+            ax.plot(wide.index, sub[liq], label=liq, linewidth=0.7, color=color_map[liq])
+        ax.set_title(store, fontsize=9)
+        ax.tick_params(axis='both', labelsize=8)
+        if legend == 'inside':
+            ax.legend(fontsize=7, ncol=2, loc='upper right', framealpha=0.25)
+
+    # remove unused axes
+    for j in range(i+1, len(axs)):
+        fig.delaxes(axs[j])
+
+    if legend == 'outside':
+        # one shared legend
+        handles, labels = axs[0].get_legend_handles_labels()
+        fig.legend(handles, labels, loc='upper center',
+                   ncol=min(5, len(all_liquors)), fontsize=8, framealpha=0.25)
+        fig.subplots_adjust(top=0.90)
+
+    fig.tight_layout()
+    return fig, axs
