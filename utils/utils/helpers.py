@@ -3,6 +3,8 @@ import duckdb
 import re
 import os
 import time
+from typing import Tuple, List
+
 
 def read_text_file_as_docstring(path: str) -> str:
     """
@@ -78,3 +80,57 @@ def latest_year(root: Path | str = "../data/features/holidays") -> int | None:
                 years.append(int(m.group(1)))
 
     return max(years) if years else None
+
+# Function to format time column. We want time zone naive datetimes since MLForecast only accepts those
+def make_ds_naive(df, col='ds'):
+    df = df.copy()
+    df[col] = pd.to_datetime(df[col])
+    # If tz-aware, convert to UTC then drop timezone to make it naive
+    if isinstance(df[col].dtype, pd.DatetimeTZDtype):
+        df[col] = df[col].dt.tz_convert('UTC').dt.tz_localize(None)
+    return df
+
+
+# Look for time series in a long data frame that might have a constant value across the target variable
+def drop_constant_target_series(
+    full_training: pd.DataFrame,
+    id_col: str = "unique_id",
+    time_col: str = "event_timestamp",
+    target_col: str = "sale_bottles_w",
+    fillna_target_with_zero: bool = True,
+) -> Tuple[pd.DataFrame, List[str]]:
+    """
+    Remove time series whose target is constant across time.
+
+    Returns
+    -------
+    clean_df : pd.DataFrame
+        `full_training` without the constant-target series.
+    removed_ids : list[str]
+        The list of `unique_id` removed.
+    """
+    df = full_training.copy()
+
+    # basic hygiene
+    if time_col in df:
+        df[time_col] = pd.to_datetime(df[time_col], errors="coerce")
+    if fillna_target_with_zero:
+        df[target_col] = df[target_col].fillna(0)
+
+    # identify ids with 0 variability in the target
+    # (nunique <= 1 catches all-zero, all-constant, and single-observation series)
+    nuniq = df.groupby(id_col)[target_col].nunique(dropna=False).sort_values()
+    removed_ids = nuniq[nuniq <= 1].index.astype(str).tolist()
+
+    # drop them
+    if removed_ids:
+        clean_df = df.loc[~df[id_col].isin(removed_ids)].reset_index(drop=True)
+        print(
+            f"The time series {removed_ids} was removed due to lack of variability. "
+            "The store most likely doesn't handle that type of liquor."
+        )
+    else:
+        clean_df = df.reset_index(drop=True)
+        print("No constant-target time series detected.")
+
+    return clean_df, removed_ids
