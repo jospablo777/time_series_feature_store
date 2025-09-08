@@ -4,6 +4,7 @@ import re
 import os
 import time
 from typing import Tuple, List
+import pandas as pd
 
 
 def read_text_file_as_docstring(path: str) -> str:
