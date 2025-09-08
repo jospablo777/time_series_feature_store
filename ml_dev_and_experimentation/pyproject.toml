@@ -11,6 +11,7 @@ dependencies = [
     "ipykernel>=6.29.5",
     "jupyter>=1.1.1",
     "jupyterlab>=4.4.6",
+    "lightgbm>=4.6.0",
     "llvmlite>=0.44.0",
     "mlflow>=3.1.1",
     "mlforecast>=1.0.2",
