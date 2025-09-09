@@ -135,3 +135,61 @@ def drop_constant_target_series(
         print("No constant-target time series detected.")
 
     return clean_df, removed_ids
+
+
+# ----------------------------
+# skforecast helpers
+# ----------------------------
+
+TZ = "America/Costa_Rica"  # same tz as your training (-06:00, no DST)
+
+def make_series_dict(df, id_col="unique_id", time_col="event_timestamp", target_col="sale_bottles_w",
+                     freq="W-MON", drop_constant=True, min_len=30):
+    d = df.copy()
+    d[time_col] = pd.to_datetime(d[time_col], errors="coerce")
+    # Normalize timezone: localize naive, convert aware
+    if d[time_col].dt.tz is None:
+        d[time_col] = d[time_col].dt.tz_localize(TZ)
+    else:
+        d[time_col] = d[time_col].dt.tz_convert(TZ)
+
+    y_dict = {}
+    for uid, g in d.groupby(id_col, sort=True):
+        s = (g.set_index(time_col)[target_col]
+               .resample(freq).sum()
+               .asfreq(freq)       # sets .index.freq
+               .fillna(0))
+        if drop_constant and s.nunique(dropna=False) <= 1:
+            continue
+        if len(s) >= min_len:
+            y_dict[str(uid)] = s.rename(str(uid))
+    return y_dict
+
+def make_exog_dict(df, id_col="unique_id", time_col="event_timestamp", exog_cols=None, freq="W-MON"):
+    d = df.copy()
+    d[time_col] = pd.to_datetime(d[time_col], errors="coerce")
+    if d[time_col].dt.tz is None:
+        d[time_col] = d[time_col].dt.tz_localize(TZ)
+    else:
+        d[time_col] = d[time_col].dt.tz_convert(TZ)
+
+    exog_cols = [c for c in exog_cols if c in d.columns]
+    d = d[[id_col, time_col] + exog_cols]
+
+    def _is_binary(col):
+        vals = col.dropna().unique()
+        return len(vals) <= 2 and set(vals).issubset({0, 1, True, False})
+
+    agg_map = {c: ("max" if _is_binary(d[c]) else "first") for c in exog_cols}
+
+    exog = {}
+    for uid, g in d.groupby(id_col, sort=True):
+        gi = g.set_index(time_col).sort_index()
+        gx = gi[exog_cols].resample(freq).agg(agg_map).asfreq(freq)
+        # Impute: dummies → 0; numeric → ffill
+        bin_cols = [c for c in exog_cols if _is_binary(gi[c])]
+        if bin_cols: gx[bin_cols] = gx[bin_cols].ffill().fillna(0)
+        num_cols = [c for c in exog_cols if c not in bin_cols]
+        if num_cols: gx[num_cols] = gx[num_cols].ffill()
+        exog[str(uid)] = gx
+    return exog
