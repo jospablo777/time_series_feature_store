@@ -138,8 +138,26 @@ If you want the complete data set (from 2012 to the current month), you will hav
 Please note that if you don't have enough resources, the pipeline run could crash. I apologize for this :(
 
 
-### 3) Apply Feast repo (entities, data sources, feature views)
+### 3) Create the features of the store and fill it so we can use them
+
+```bash
+uv run mage run . holidays_us       # Get holidays data from Nager API
+uv run mage run . long_weekends_us  # Get long weekends data from Nager API
+
+# Now, with all the raw data we need, we tell Mage to create, move, and save the data of our features
+uv run mage run . fill_feature_store
+
+# Some extra data (total sales)
+uv run mage run . total_sales_weekly_python
+uv run mage run . total_sales_monthly_python
+```
+
+
+### 4) Apply Feast repo (entities, data sources, feature views)
 ```bash
 cd ../feature_store
 uv run feast apply
 ```
+
+This compiles and writes the registry to `data/registry.db`. With the compiled feature store, we can now view the metadata of our features and also interact with the feature store.
+
