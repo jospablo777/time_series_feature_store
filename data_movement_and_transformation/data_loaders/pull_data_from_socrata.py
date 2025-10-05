@@ -45,11 +45,11 @@ def load_data_from_api(schema,
     # The first load into the local DB is symbolized with last_year_in_local_db == 0
     if (last_year_in_local_db != records_per_year["year"].max()) & last_year_in_local_db != 0:
         # We're limiting to five years per job so our machine dont explode
-        records_per_year = records_per_year.sort("year").head(3) # <- increase or decrease the number within .head() to adjust the batch size
+        records_per_year = records_per_year.sort("year").head(5) # <- increase or decrease the number within .head() to adjust the batch size
         records_per_year = records_per_year.filter(pl.col("year") != last_year_in_local_db) # Excludes last year to avoid a redundant fetch
     
     # We're limiting to five years per job so our machine dont explode
-    records_per_year = records_per_year.sort("year").head(2) # <- increase or decrease the number within .head() to adjust the batch size
+    records_per_year = records_per_year.sort("year").head(5) # <- increase or decrease the number within .head() to adjust the batch size
 
     # Years we will request to the API
     requests_list = records_per_year["url"].to_list()
