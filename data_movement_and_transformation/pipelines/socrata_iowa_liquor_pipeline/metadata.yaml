@@ -26,7 +26,7 @@ blocks:
   language: python
   name: pull_data_from_socrata
   retry_config: null
-  status: executed
+  status: updated
   timeout: null
   type: data_loader
   upstream_blocks:
@@ -125,7 +125,7 @@ blocks:
   upstream_blocks:
   - volume_based_features
   uuid: time_based_features
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration:
     file_path: data_exporters/create_duckdb_table.py
@@ -145,7 +145,7 @@ blocks:
   upstream_blocks:
   - time_based_features
   uuid: create_duckdb_table
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration:
     file_path: data_exporters/export_polars_to_duckdb.py
