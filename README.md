@@ -123,9 +123,13 @@ uv run mage run . socrata_iowa_liquor_pipeline
 
 This will pull raw records from the Iowa SODA API (bounded sample for workshop) and store them into `data/iowa_liquor.duckdb`. This pipeline also creates additional features not present in the original Iowa Liquor data.
 
-If you want the complete data set (from 2012 to the current month), you will have to run this several times the pipeline `socrata_iowa_liquor_pipeline` the times you need to increase the amount of data, the pipeline will incrementally add new data (data that is not present) to your local DuckDB.
+You need the complete data set (from 2012 to the current month) to obtain all liquor types and stores; otherwise, at ML-modeling time, you will encounter an error due to the lack of dummy columns. This is because several of the dummies (for stores and liquor types) we recorded in our feature store
+
+You will need to run this several times, using the pipeline `socrata_iowa_liquor_pipeline`. The number of times you need to run the pipeline should be around 4 to capture information from 2012 to 2025. The pipeline will incrementally add new data (data that is not present) to your local DuckDB.
 
 Please note that if you don't have enough resources, the pipeline run could crash. I apologize for this :(
+
+At this point, you should be thinking "That's a lot of technical debt you have there.". And you're absolutely right. Technical debt is unavoidable, and in this case, needed so I can deliver this workshop to you on time 😅.
 
 
 ### 3) Create the features of the store and fill it so we can use them
