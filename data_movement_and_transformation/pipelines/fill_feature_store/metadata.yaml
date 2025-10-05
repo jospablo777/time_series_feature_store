@@ -205,11 +205,10 @@ blocks:
   - get_holidays
   - get_long_weekends
   uuid: compute_weekly_calendar_features
-- all_upstream_blocks_executed: false
+- all_upstream_blocks_executed: true
   color: null
   configuration: {}
-  downstream_blocks:
-  - trigger_total_sales_weekly
+  downstream_blocks: []
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -222,22 +221,6 @@ blocks:
   upstream_blocks:
   - compute_weekly_calendar_features
   uuid: export_weekly_calendar_features
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: trigger_total_sales_weekly
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - export_weekly_calendar_features
-  uuid: trigger_total_sales_weekly
 - all_upstream_blocks_executed: true
   color: null
   configuration:
@@ -263,8 +246,7 @@ blocks:
 - all_upstream_blocks_executed: false
   color: null
   configuration: {}
-  downstream_blocks:
-  - trigger_total_sales_monthly
+  downstream_blocks: []
   executor_config: null
   executor_type: local_python
   has_callback: false
@@ -277,22 +259,6 @@ blocks:
   upstream_blocks:
   - compute_monthly_calendar_features
   uuid: export_monthly_calendar_features
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: trigger_total_sales_monthly
-  retry_config: null
-  status: updated
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - export_monthly_calendar_features
-  uuid: trigger_total_sales_monthly
 - all_upstream_blocks_executed: true
   color: null
   configuration: {}
