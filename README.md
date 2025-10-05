@@ -166,9 +166,11 @@ This compiles and writes the registry to `data/registry.db`. With the compiled f
 ```bash
 cd ../ml_dev_and_experimentation
 
-# We will use Jupyter Lab to ensure we are using our uv env
+# We will use Jupyter Lab to ensure we are using our uv ML environment
 uv run jupyter lab
 ```
+
+Here, you can go to `ml_dev_and_experimentation/notebooks/skforecast_forecast.ipynb` and explore how we can use Feast to get some training data from our feature store.
 
 ## Common commands
 
