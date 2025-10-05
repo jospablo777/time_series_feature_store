@@ -121,7 +121,9 @@ cd data_movement_and_transformation
 uv run mage run . socrata_iowa_liquor_pipeline
 ```
 
-This will pull raw records from the Iowa SODA API (bounded sample for workshop) and store them into `data/iowa_liquor.duckdb`. THis pipeline also creates additional features not present in the original Iowa Liquor data.
+This will pull raw records from the Iowa SODA API (bounded sample for workshop) and store them into `data/iowa_liquor.duckdb`. This pipeline also creates additional features not present in the original Iowa Liquor data.
+
+Please run the pipeline `socrata_iowa_liquor_pipeline` at least three times to ensure you have enough data. Unfortunately for the people of Iowa, mezcal started selling legally in 2016 (or at least that is what these records indicate). So please check that your local Iowa data in your DuckDB contains 2016 data.
 
 If you want the complete data set (from 2012 to the current month), you will have to run this several times. I've reduced the batch size for stability, but if you have enough resources (i.e., RAM), you can increase the batch size in `data_movement_and_transformation/data_loaders/pull_data_from_socrata.py`:
 
