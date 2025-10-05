@@ -1,2 +1,122 @@
-# time_series_feature_store
-An example project demonstrating the implementation of a feature store for time series data.
+# Building a feature store for time series forecasting with Mage & Feast
+This workshop walks you through building a feature store for a multi-series time-series forecasting project using:
+
+- Mage for data ingestion, transformation, and orchestration.
+
+- Feast for feature definitions, lineage, training/serving parity, and materialization.
+
+We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/about_data) open dataset and produce training tables + online features you can query from a model.
+
+
+## What you’ll learn
+
+- How to design entities, data sources, feature views, and feature services in Feast.
+
+- How to build reusable ETL/ELT pipelines in Mage that write to DuckDB/Parquet.
+
+- How to generate point-in-time correct training datasets and materialize them in an online store.
+
+
+## Tech stack
+
+- Python 3.11 & 3.12, `uv` for dependency management
+
+- Mage-AI (pipelines & blocks)
+
+- Feast (≥ 0.50)
+
+- DuckDB (offline store & local dev tables)
+
+- SQLite (online store)
+
+- Parquet/Arrow for feature artifacts
+
+All CLI commands below assume `uv` is installed. You can see the intallation instructions [here](https://docs.astral.sh/uv/getting-started/installation/), but can also be installed with pip (see below).
+
+
+
+## Repository structure:
+```
+time_series_feature_store/
+├── data/                               # Local data & caches (dev only; usually git-ignored)
+│   ├── features/                       # Materialized features (e.g., Parquet/Arrow) for inspection
+│   ├── iowa_liquor.duckdb              # Data we pulled from Iowa SODA API
+│   ├── online_store.db                 # Feast online store (SQLite, dev) (GENERATED)
+│   ├── registry.db                     # Feast registry 
+│   └── info.txt                        
+│
+├── data_movement_and_transformation/   # Ingestion + transformation code (ETL/ELT pipelines)
+│   ├── custom/                         # Project-specific helpers (e.g., I/O wrappers, validators)
+│   ├── data_exporters/                 # Writers → DuckDB/Parquet/Feast sources
+│   ├── data_loaders/                   # Readers ← APIs/CSV/DBs (raw → staging)
+│   ├── sql/                            # Parameterized SQL used by loaders/transformers
+│   ├── transformers/                   # Feature engineering steps (clean/aggregate/encode)
+│   ├── pipelines/                      # Orchestrated jobs (e.g., Mage blocks / DAG assembly)
+│   ├── io_config.yaml                  # I/O profiles (local/dev/prod endpoints, creds handles)
+│   ├── metadata.yaml                   # Orchestrator metadata (pipeline defs, block config)
+│   ├── main.py                         # CLI entrypoints (run pipelines, bootstrap data)
+│   ├── pyproject.toml                  # Runtime & build deps for this package
+│   ├── README.md                       # How to run/extend ingestion & transforms
+│   └── uv.lock                         # Locked dependency graph (pin exact versions)
+│
+├── feature_store/                      # Feast repository (specs for entities, sources, features)
+│   ├── __init__.py
+│   ├── data_sources/                   # Feast DataSource objects (DuckDB/Parquet/SQL, etc.)
+│   ├── entities.py                     # Feast Entity definitions (keys, join semantics)
+│   ├── envs/                           # Env-specific configs (dev/prod templates & overrides)
+│   ├── feature_views/                  # Feast FeatureView specs (schemas, TTLs, tags)
+│   ├── feature_services/               # Feast FeatureService groupings for training/online
+│   ├── main.py                         # Utility scripts (apply repo, materialize, smoke runs)
+│   ├── test_workflow.py                # E2E / smoke tests for the FS lifecycle
+│   ├── README.md                       # How to apply/materialize/query features
+│   ├── pyproject.toml                  # Deps for the FS package
+│   └── uv.lock                         # Locked deps for reproducible FS runs
+│
+├── ml_dev_and_experimentation/         # Notebooks & experiments using the feature store
+│   ├── data/                           # Small sample slices for notebooks (ok to git-ignore)
+│   ├── notebooks/                      # Exploratory analysis, model prototyping
+│   ├── feature_store.yaml              # Local FS override for experiments (paths, stores)
+│   ├── main.py                         # Experiment entrypoints (train/eval scripts)
+│   ├── README.md                       # Repro steps for experiments
+│   ├── pyproject.toml                  # Deps for experimentation environment
+│   └── uv.lock                         # Locked deps for experiments
+│
+├── utils/                              # Reusable utilities shared across subprojects
+│   ├── utils/                          # Python package (e.g., logging, timing, FS helpers)
+│   ├── pyproject.toml                  # Deps for the utils package (if packaged separately)
+│   └── tsfs_utils.egg-info             # Build metadata (GENERATED; not needed in VCS)
+│
+├── metadata.yaml                       # Top-level project metadata (e.g., repo settings/docs)
+├── LICENSE                             # License for this repository
+└── README.md                           # Project overview, quickstart, and links to sub-READMEs
+```
+
+## Prerequisites
+
+- Python 3.11+ and uv
+
+```
+pip install uv
+```
+
+- Other dependencies will be pulled by uv.
+
+
+## Quickstart
+
+### 1) Install dependencies
+
+In each of the the environment folders (`data_movement_and_transformation`, `feature_store`, and `ml_dev_and_experimentation`) run:
+```
+uv sync
+```
+
+This will pull and sync the dependencies for each "service".
+
+
+### 2) Save liquor data locally for fast iteration (pull Iowa SODA and stage to DuckDB)
+
+```
+cd data_movement_and_transformation
+uv run mage run . socrata_iowa_liquor_pipeline # If you want the full data set (from 2012 to current month) you will have to run this several times
+```
