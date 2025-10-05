@@ -162,6 +162,14 @@ uv run feast apply
 This compiles and writes the registry to `data/registry.db`. With the compiled feature store, we can now view the metadata of our features and also interact with the feature store.
 
 
+### 5) Get training data and build a forecaster with it
+```bash
+cd ../ml_dev_and_experimentation
+
+# We will use Jupyter Lab to ensure we are using our uv env
+uv run jupyter lab
+```
+
 ## Common commands
 
 ```bash
