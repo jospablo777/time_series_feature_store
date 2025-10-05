@@ -95,7 +95,7 @@ time_series_feature_store/
 
 - Python 3.11+ and uv
 
-```
+```bash
 pip install uv
 ```
 
@@ -107,7 +107,7 @@ pip install uv
 ### 1) Install dependencies
 
 In each of the the environment folders (`data_movement_and_transformation`, `feature_store`, and `ml_dev_and_experimentation`) run:
-```
+```bash
 uv sync
 ```
 
@@ -116,7 +116,30 @@ This will pull and sync the dependencies for each "service".
 
 ### 2) Save liquor data locally for fast iteration (pull Iowa SODA and stage to DuckDB)
 
-```
+```bash
 cd data_movement_and_transformation
-uv run mage run . socrata_iowa_liquor_pipeline # If you want the full data set (from 2012 to current month) you will have to run this several times
+uv run mage run . socrata_iowa_liquor_pipeline
+```
+
+This will pull raw records from the Iowa SODA API (bounded sample for workshop) and store them into `data/iowa_liquor.duckdb`. THis pipeline also creates additional features not present in the original Iowa Liquor data.
+
+If you want the complete data set (from 2012 to the current month), you will have to run this several times. I've reduced the batch size for stability, but if you have enough resources (i.e., RAM), you can increase the batch size in `data_movement_and_transformation/data_loaders/pull_data_from_socrata.py`:
+
+```python
+    if (last_year_in_local_db != records_per_year["year"].max()) & last_year_in_local_db != 0:
+        # We're limiting to five years per job so our machine dont explode
+        records_per_year = records_per_year.sort("year").head(3) # <- increase or decrease the number within .head() to adjust the batch size
+        records_per_year = records_per_year.filter(pl.col("year") != last_year_in_local_db) # Excludes last year to avoid a redundant fetch
+    
+    # We're limiting to five years per job so our machine dont explode
+    records_per_year = records_per_year.sort("year").head(2) # <- increase or decrease the number within .head() to adjust the batch size
+```
+
+Please note that if you don't have enough resources, the pipeline run could crash. I apologize for this :(
+
+
+### 3) Apply Feast repo (entities, data sources, feature views)
+```bash
+cd ../feature_store
+uv run feast apply
 ```
