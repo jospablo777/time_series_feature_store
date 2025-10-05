@@ -161,3 +161,50 @@ uv run feast apply
 
 This compiles and writes the registry to `data/registry.db`. With the compiled feature store, we can now view the metadata of our features and also interact with the feature store.
 
+
+## Common commands
+
+```bash
+# Run a Mage pipeline
+cd data_movement_and_transformation
+uv run mage run . <pipeline_name>
+
+# Feast lifecycle
+cd ../feature_store
+uv run feast apply
+uv run feast ui      # Browse registry/objects locally
+uv run feast materialize 2024-01-01T00:00:00 2024-12-31T23:59:59
+```
+
+## Troubleshooting
+
+- DuckDB locked or file busy
+
+    - Stop active Python processes; remove iowa_liquor.duckdb.wal if present; re-run the step.
+
+- Feast registry drift
+
+    - Delete data/registry.db (dev only), then uv run feast apply.
+
+- Materialize finds no rows
+
+    - Check your DataSource time column and field_mapping; verify the date range and time zone.
+
+
+## License
+
+This project is licensed under the terms of the repository’s `MIT License`.
+
+
+## Citation
+
+As always, there is no need to cite, yet it would mean a lot if you did 😃. Feel free to use this code and project structure in your personal or work projects!
+
+
+## Acknowledgements
+
+- Mage: data pipelines and orchestration.
+
+- Feast: feature store, training/serving consistency.
+
+- Iowa Department of Commerce (open data source).
