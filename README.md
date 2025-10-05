@@ -146,6 +146,12 @@ uv run mage run . total_sales_weekly_python
 uv run mage run . total_sales_monthly_python
 ```
 
+Also, I recommend you to explore the Mage's UI. For thus you can use:
+
+```bash
+uv run mage start
+```
+
 
 ### 4) Apply Feast repo (entities, data sources, feature views)
 ```bash
