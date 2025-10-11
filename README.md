@@ -162,6 +162,13 @@ uv run feast apply
 
 This compiles and writes the registry to `data/registry.db`. With the compiled feature store, we can now view the metadata of our features and also interact with the feature store.
 
+I also encourage you to explore the feature store user interface. You can do it as follows:
+```bash
+uv run feast ui --port 8889
+```
+
+This will start a local server, and you will be able to explore our feature store at [http://localhost:8889/](http://localhost:8889/). Here you will be able to discover the available features and check their metadata like `description`, `owners`, `type`, `relations`, and so on.
+
 
 ### 5) Get training data and build a forecaster with it
 ```bash
