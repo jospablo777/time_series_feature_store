@@ -1,5 +1,6 @@
 # Building a feature store for time series forecasting with Mage & Feast
-This workshop walks you through building a feature store for a multi-series time-series forecasting project using:
+Welcome to our feature store workshop. This workshop was originally scheduled to be presented at [Data Day](https://sg.com.mx/dataday/) 2025 in Monterrey, Mexico. In this session, we will guide you through the process of building a feature store for a multi-series forecasting project using Mage and Feast.
+
 
 - Mage for data ingestion, transformation, and orchestration.
 
