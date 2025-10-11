@@ -11,7 +11,7 @@ We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution
 
 ## What you’ll learn
 
-- How to design entities, data sources, feature views, and feature services in Feast.
+- To understand entities, data sources, feature views, and feature services in Feast.
 
 - How to build reusable ETL/ELT pipelines in Mage that write to DuckDB/Parquet.
 
