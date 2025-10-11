@@ -8,6 +8,7 @@ Welcome to our feature store workshop. This workshop was originally scheduled to
 
 We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/about_data) open dataset and produce training tables + online features you can query from a model.
 
+![Our feature store diagram](img/feature_store_diagram.png)
 
 ## What you’ll learn
 
