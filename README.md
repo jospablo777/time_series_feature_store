@@ -118,6 +118,10 @@ This will pull and sync the dependencies for each "service".
 
 ### 2) Save liquor data locally for fast iteration (pull Iowa SODA and stage to DuckDB)
 
+We store this data locally to save time, allowing us to avoid pulling everything from the SODA API each time we need it. Think of it as a low-latency source for this information. This approach is intended for learning purposes. To become more familiar with the pipeline that retrieves this data, you can refer to [this](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html) tutorial.
+
+To pull the data from the Iowa Liquor API, run:
+
 ```bash
 cd data_movement_and_transformation
 uv run mage run . socrata_iowa_liquor_pipeline
