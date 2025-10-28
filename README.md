@@ -43,17 +43,17 @@ time_series_feature_store/
 ├── data/                               # Local data & caches (dev only; usually git-ignored)
 │   ├── features/                       # Materialized features (e.g., Parquet/Arrow) for inspection
 │   ├── iowa_liquor.duckdb              # Data we pulled from Iowa SODA API
-│   ├── online_store.db                 # Feast online store (SQLite, dev) (GENERATED)
+│   ├── online_store.db                 # Feast online store (SQLite, dev)
 │   ├── registry.db                     # Feast registry 
 │   └── info.txt                        
 │
 ├── data_movement_and_transformation/   # Ingestion + transformation code (ETL/ELT pipelines)
-│   ├── custom/                         # Project-specific helpers (e.g., I/O wrappers, validators)
-│   ├── data_exporters/                 # Writers → DuckDB/Parquet/Feast sources
-│   ├── data_loaders/                   # Readers ← APIs/CSV/DBs (raw → staging)
+│   ├── custom/                         # Mage blocks
+│   ├── data_exporters/                 # Mage blocks, writers: DuckDB/Parquet/Feast sources
+│   ├── data_loaders/                   # Mage blocks, readers: APIs/DBs
 │   ├── sql/                            # Parameterized SQL used by loaders/transformers
-│   ├── transformers/                   # Feature engineering steps (clean/aggregate/encode)
-│   ├── pipelines/                      # Orchestrated jobs (e.g., Mage blocks / DAG assembly)
+│   ├── transformers/                   # Mage blocks, feature engineering steps (clean/aggregate/encode)
+│   ├── pipelines/                      # Mage pipelines metadata
 │   ├── io_config.yaml                  # I/O profiles (local/dev/prod endpoints, creds handles)
 │   ├── metadata.yaml                   # Orchestrator metadata (pipeline defs, block config)
 │   ├── main.py                         # CLI entrypoints (run pipelines, bootstrap data)
@@ -65,21 +65,15 @@ time_series_feature_store/
 │   ├── __init__.py
 │   ├── data_sources/                   # Feast DataSource objects (DuckDB/Parquet/SQL, etc.)
 │   ├── entities.py                     # Feast Entity definitions (keys, join semantics)
-│   ├── envs/                           # Env-specific configs (dev/prod templates & overrides)
 │   ├── feature_views/                  # Feast FeatureView specs (schemas, TTLs, tags)
 │   ├── feature_services/               # Feast FeatureService groupings for training/online
-│   ├── main.py                         # Utility scripts (apply repo, materialize, smoke runs)
-│   ├── test_workflow.py                # E2E / smoke tests for the FS lifecycle
-│   ├── README.md                       # How to apply/materialize/query features
 │   ├── pyproject.toml                  # Deps for the FS package
 │   └── uv.lock                         # Locked deps for reproducible FS runs
 │
 ├── ml_dev_and_experimentation/         # Notebooks & experiments using the feature store
 │   ├── data/                           # Small sample slices for notebooks (ok to git-ignore)
 │   ├── notebooks/                      # Exploratory analysis, model prototyping
-│   ├── feature_store.yaml              # Local FS override for experiments (paths, stores)
-│   ├── main.py                         # Experiment entrypoints (train/eval scripts)
-│   ├── README.md                       # Repro steps for experiments
+│   ├── feature_store.yaml              # Same as the one on feature_store/
 │   ├── pyproject.toml                  # Deps for experimentation environment
 │   └── uv.lock                         # Locked deps for experiments
 │
@@ -222,6 +216,13 @@ This project is licensed under the terms of the repository’s `MIT License`.
 ## Citation
 
 As always, there is no need to cite, yet it would mean a lot if you did 😃. Feel free to use this code and project structure in your personal or work projects!
+
+
+## Limitations
+
+- The system was tested only on Linux (24.04) and macOS; hence, it could present instabilities on Windows systems.
+
+- Feature stores are by default time series systems and are not traditionally used for forecasting. Hence, this use case could be controversial.
 
 
 ## Acknowledgements
