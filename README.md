@@ -129,7 +129,7 @@ You will need to run this several times, using the pipeline `socrata_iowa_liquor
 
 Please note that if you don't have enough resources, the pipeline run could crash. I apologize for this :(
 
-At this point, you should be thinking "That's a lot of technical debt you have there.". And you're absolutely right. Technical debt is unavoidable, and in this case, needed so I can deliver this workshop to you on time 😅.
+At this point, you should be thinking "That's a lot of technical debt you have there." And you're absolutely right. Technical debt is unavoidable, and in this case, needed so I can deliver this workshop to you on time 😅.
 
 
 ### 3) Create the features of the store and fill it so we can use them
