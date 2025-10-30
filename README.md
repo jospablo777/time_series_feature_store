@@ -220,7 +220,7 @@ As always, there is no need to cite, yet it would mean a lot if you did 😃. Fe
 
 ## Limitations
 
-- The system was tested only on Linux (24.04) and macOS; hence, it could present instabilities on Windows systems.
+- The system was tested only on Linux (Ubuntu 24.04) and macOS; hence, it could present instabilities on Windows systems.
 
 - Feature stores are by default time series systems and are not traditionally used for forecasting. Hence, this use case could be controversial.
 
