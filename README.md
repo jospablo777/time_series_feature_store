@@ -6,7 +6,7 @@ Welcome to our feature store workshop. This workshop was originally scheduled to
 
 - Feast for feature definitions, lineage, training/serving parity, and materialization.
 
-We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/about_data) open dataset and produce training tables + online features you can query from a model.
+We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/about_data) open dataset and produce training tables + online features you can query from a model. Also, [here](https://github.com/jospablo777/time_series_feature_store/blob/main/Feature_store_workshop-Data_Day_MTY_2025.pdf) is the presentation deck for this workshop if you want to dive deeper.
 
 ![Our feature store diagram](img/feature_store_diagram.png)
 
