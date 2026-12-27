@@ -5,6 +5,7 @@ author:
     url: "https://www.linkedin.com/in/jose-barrantes/"
   - name: "Little Mai"
 description: "GitHub repo: [time_series_feature_store](https://github.com/jospablo777/time_series_feature_store). Slides: [the presentation of this workshop](index.html)"
+description-meta: "Step by step: turn 35 million liquor sales into features with MageML, DuckDB, and Polars, keep them in Feast, and forecast the next eight weeks."
 date: last-modified
 published-title: "Last updated"
 lang: en

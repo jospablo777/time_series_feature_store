@@ -18,6 +18,7 @@ format:
     code-line-numbers: false
     navigation-mode: linear
     link-external-newwindow: true
+    html-math-method: plain   # We have no formulas, and this way the slides don't need the internet
     footer: "[Tutorial](tutorial.html) · [Code](https://github.com/jospablo777/time_series_feature_store)"
     title-slide-attributes:
       data-background-image: img/diagrams/cover-light.svg
@@ -607,7 +608,7 @@ With other problems you can take some random rows for the exam. With time series
 
 ## We count bottles {.part-6}
 
-![](img/diagrams/sizes.svg)
+![](img/diagrams/sizes.svg){width="90%"}
 
 One bottle and a forecast of three is an error of 200%. The average of errors like that would hide what happens with Hy-Vee, so we ask how many bottles we miss for each 100:
 

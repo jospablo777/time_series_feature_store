@@ -8,7 +8,7 @@ project:
   post-render: after_render.lua
 
 website:
-  title: "Building a feature store for time series forecasting with MageML and Feast"
+  title: "Feature store workshop"
   site-url: https://jospablo777.github.io/time_series_feature_store
   favicon: img/favicon.png
   open-graph:
@@ -16,4 +16,6 @@ website:
     description: "A workshop to build a feature store with the liquor sales of Iowa. We forecast the next eight weeks from 35 million sales, in a laptop and with less than 2 GB of RAM."
   twitter-card:
     card-style: summary_large_image
+    image: img/card.png   # Without this line, Quarto chooses a drawing in SVG, and the networks don't show it
+    description: "A workshop to build a feature store with the liquor sales of Iowa. We forecast the next eight weeks from 35 million sales, in a laptop and with less than 2 GB of RAM."
   search: false
