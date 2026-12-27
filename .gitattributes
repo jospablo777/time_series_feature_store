@@ -1,4 +1,6 @@
-# GitHub counts the languages of a repository by the size of its files, and the charts inside of a
-# notebook weigh more than all our code. With these lines it counts the code of the pipelines, with SQL.
+# GitHub counts the languages of a repository by the size of its files. Our notebooks have their charts
+# inside, so they are bigger than all our code, and the folder communication is only the website and its
+# drawings. With these lines GitHub counts the code that works with the data, in Python and SQL.
 *.ipynb linguist-documentation
+communication/** linguist-documentation
 *.sql linguist-detectable
