@@ -15,11 +15,11 @@ def number(c, x, y, text, color="ink", ink="page"):
 @diagram(
     "system", 1200, 690, "Our system in one picture",
     "The Iowa Data Hub publishes the sales. MageML runs four pipelines, one after the other. The "
-    "first one, ingestion, leaves 35.5 million sales in Parquet files: 22 seconds and 1.4 GB of RAM. "
+    "first one, ingestion, leaves 35.5 million sales in Parquet files: 20 seconds and 1.4 GB of RAM. "
     "The second one, features, takes 7 seconds and 1.1 GB, and fills the feature store, Feast, with "
     "three parts: the catalog, the offline store with the history and the online store with today. "
-    "The third one, training, reads the offline store: 22 seconds and 1.4 GB. The fourth one, "
-    "prediction, reads the online store: 4 seconds and 0.6 GB. The result is a forecast of 8 weeks "
+    "The third one, training, reads the offline store: 20 seconds and 1.6 GB. The fourth one, "
+    "prediction, reads the online store: 5 seconds and 0.7 GB. The result is a forecast of 8 weeks "
     "for 333 series, and Purchasing decides what to buy.",
 )
 def system(c):
@@ -36,7 +36,7 @@ def system(c):
         for row, line in enumerate(lines):
             c.text(x + 20, y + 150 + row * 27, line, 19, 600 if row == 0 else 500, "on color", "start")
 
-    pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "22 s, 1.4 GB of RAM"])
+    pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "20 s, 1.4 GB of RAM"])
     pipeline(206, 382, "blue", "2", "Features", ["duckdb", "polars"], ["23 features", "7 s, 1.1 GB of RAM"])
     c.arrow((324, 290), (324, 376), color="on panel arrow", line=3.5)
     c.logo("apacheparquet", 353, 333, 32, "on panel")
@@ -57,8 +57,8 @@ def system(c):
         c.text(600, y + 103, note, 15, 500, "soft")
     c.arrow((446, 500), (483, 500), color="on panel arrow", line=3.5)
 
-    pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "22 s, 1.4 GB of RAM"])
-    pipeline(758, 382, "yellow", "4", "Prediction", ["python", "polars"], ["2,664 forecasts", "4 s, 0.6 GB of RAM"])
+    pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "20 s, 1.6 GB of RAM"])
+    pipeline(758, 382, "yellow", "4", "Prediction", ["python", "polars"], ["2,664 forecasts", "5 s, 0.7 GB of RAM"])
     c.arrow((715, 206), (752, 206), color="on panel arrow", line=3.5)
     c.arrow((715, 500), (752, 500), color="on panel arrow", line=3.5)
     c.arrow((876, 290), (876, 376), color="on panel arrow", line=3.5)
@@ -441,7 +441,7 @@ def chain(c):
     number(c, 368, 286, "3", "on color", "lavender")
     c.text(396, 293, "Training", 21, 700, "on color", "start")
     c.text(356, 334, "a new challenger", 15.5, 500, "on color", "start")
-    c.text(588, 334, "22 s", 15.5, 700, "on color", "end")
+    c.text(588, 334, "20 s", 15.5, 700, "on color", "end")
     c.arrow((610, 301), (636, 301))
     c.box(642, 250, 290, 102, "white", radius=14)
     c.icon("trophy", 680, 301, 42, line=1.6)
@@ -454,7 +454,7 @@ def chain(c):
     "A terminal with the output of the prediction. Version 3 of the model missed 13.5 of each 100 "
     "bottles in its exam. 13 features compared and 0 differences. 2,664 rows with their 13 "
     "features. We expect 584,009 bottles in the first week. The weeks of our forecasts haven't "
-    "ended yet, so there is nothing to compare. 9 tests in 7 blocks, all passed, in 4 seconds.",
+    "ended yet, so there is nothing to compare. 9 tests in 7 blocks, all passed.",
 )
 def terminal(c):
     c.box(2, 2, 956, 410, "screen", radius=12, stroke="screen edge")

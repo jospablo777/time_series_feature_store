@@ -1,0 +1,18 @@
+project:
+  type: website
+  output-dir: ../docs
+  render:
+    - index.qmd     # The presentation, and the main page of the site
+    - tutorial.qmd
+  post-render: after_render.lua
+
+website:
+  title: "Building a feature store for time series forecasting with MageML and Feast"
+  site-url: https://jospablo777.github.io/time_series_feature_store
+  favicon: img/favicon.png
+  open-graph:
+    image: img/card.png
+    description: "A workshop to build a feature store with the liquor sales of Iowa: from 35 million sales to a forecast, in a laptop and with less than 2 GB of RAM."
+  twitter-card:
+    card-style: summary_large_image
+  search: false

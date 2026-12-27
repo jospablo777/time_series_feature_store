@@ -341,9 +341,9 @@ class Canvas:
         self.circle(x, y, size / 2, "green")
         self.icon("check", x, y, size * 0.72, "white", line=3)
 
-    def save(self, path):
+    def svg(self):
         letters = "".join(f'<path id="{name}" d="{d}"/>' for name, d in self.letters.items())
-        path.write_text(
+        return (
             f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {self.width} {self.height}" '
             f'width="{self.width}" height="{self.height}" role="img">'
             f"<title>{html.escape(self.title)}</title>"

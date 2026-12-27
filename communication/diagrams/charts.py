@@ -82,9 +82,9 @@ def month_marks(c, plot, y, first, last):
 @diagram(
     "season", 960, 480, "Each liquor has its season",
     "Four charts with the bottles of each week of the year, compared with the average week, from 2021 "
-    "to 2025. Cream liqueurs sell twice their average in December, and 0.7 times in January. Rum "
-    "sells the most in November and at the end of June. Gin has its best weeks in the summer. "
-    "Whisky goes up in the last weeks of the year.",
+    "to 2025. Cream liqueurs sell 1.9 times their average in the week before Christmas, and 0.6 times "
+    "in July. Gin has its best week in June, tequila around Cinco de Mayo, and whisky in December. "
+    "The three of them reach 1.2 times their average.",
 )
 def season(c):
     rows = read("season")

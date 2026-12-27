@@ -29,7 +29,7 @@ def main(names):
         for mode in ("light", "dark"):
             canvas = Canvas(width, height, title, description, dark=mode == "dark")
             draw(canvas)
-            canvas.save(OUTPUT / f"{name}-{mode}.svg")
+            (OUTPUT / f"{name}-{mode}.svg").write_text(canvas.svg())
     print(f"{len(chosen)} diagrams in {OUTPUT}")
 
 

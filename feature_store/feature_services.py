@@ -2,7 +2,7 @@
 A feature service is the list of features that a model needs, with a name. Our model asks for
 weekly_sales_v1 when it learns and when it predicts, so both times it gets the same.
 
-Do you want to try other features? Create weekly_sales_v2 next to this one. The model in production
+To try other features, create weekly_sales_v2 next to this one. The model in production
 continues with its v1 until the new one is ready.
 """
 from feast import FeatureService

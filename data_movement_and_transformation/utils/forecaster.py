@@ -50,7 +50,7 @@ def train_model(data):
     Trains one model for all the customers and all the weeks ahead.
 
     The model doesn't learn bottles, it learns corrections. If our first guess was 100 bottles and
-    they bought 120, the answer is 1.2. What it learns from Hy-Vee, with 44,000 bottles of vodka per
+    they bought 120, the answer is 1.2. What it learns from Hy-Vee, with 41,000 bottles of vodka per
     week, also works for a small shop. We tried to learn the bottles directly, and the model missed
     14.2 of each 100. With the corrections it misses 13.5.
 
