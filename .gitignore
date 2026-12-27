@@ -256,3 +256,8 @@ data/
 # Others
 .ssh_tunnel/
 *.parquet
+
+# -------------------------
+# MLflow: the runs (mlflow.db, already out because of *.db) and the models
+mlruns/
+mlartifacts/

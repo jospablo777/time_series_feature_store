@@ -1,7 +1,6 @@
 import logging
 import warnings
 
-from utils import DATA
 from utils.forecaster import PARAMETERS, TREES, train_model
 from utils.progress import report
 
@@ -57,8 +56,8 @@ def register(data, errors, *args, **kwargs):
     # (their types, their sources, their code), and before each prediction we compare.
     features = parity.signature(parity.registry(kwargs["repo_path"]), kwargs["FEATURE_SERVICE"])
 
-    if mlflow.get_experiment_by_name(name) is None:
-        mlflow.create_experiment(name, artifact_location=(DATA / "mlflow").as_uri())
+    # MLflow writes in mlflow.db and in mlruns/, in the folder of our project. They're only files,
+    # so we don't need a server.
     mlflow.set_experiment(name)
     with mlflow.start_run(run_name=f"sales until {data['week'].max()}"):
         mlflow.log_params({
