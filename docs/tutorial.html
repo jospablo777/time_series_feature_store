@@ -680,6 +680,23 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>The store is worth it when the same feature has to be right in more than one place.</p>
 </div>
 </div>
+<div class="callout callout-style-default callout-note callout-titled">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-3-contents" aria-controls="callout-3" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-icon-container">
+<i class="callout-icon"></i>
+</div>
+<div class="callout-title-container flex-fill">
+<span class="screen-reader-only">Note</span>Other feature stores
+</div>
+<div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
+</div>
+<div id="callout-3" class="callout-3-contents callout-collapse collapse">
+<div class="callout-body-container callout-body">
+<p>Feast isn’t the only one. <a href="https://docs.hopsworks.ai/latest/">Hopsworks</a> and <a href="https://www.mlrun.org/">MLRun</a> have a feature store too, their code is open, and both published a new version in December 2026. The big cloud providers sell their own.</p>
+<p>We chose Feast because it works with a few files on a laptop, and later with the databases that your team already has. In our presentation of 2025 we also named Tecton and Feathr. <a href="https://blogs.perficient.com/2025/09/26/databricks-acquires-tecton/">Another company bought Tecton</a> that same year, and the last version of <a href="https://github.com/feathr-ai/feathr/releases">Feathr</a> is from February 2023. Look at those dates before you choose a tool for your team.</p>
+</div>
+</div>
+</div>
 </section>
 <section id="how-the-project-is-organized" class="level2">
 <h2 class="anchored" data-anchor-id="how-the-project-is-organized">How the project is organized</h2>
@@ -785,7 +802,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb3-10"><a href="#cb3-10" aria-hidden="true" tabindex="-1"></a><span class="cf">return</span> data.with_columns(brand.otherwise(pl.lit(<span class="st">"Other"</span>)).alias(<span class="st">"store_brand"</span>))</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <p><code>BRANDS</code> is a dictionary with each brand and the pattern we look for. The stores without a brand in our list go together under “Other”.</p>
 <div class="callout callout-style-default callout-tip callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-4-contents" aria-controls="callout-4" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-5-contents" aria-controls="callout-5" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -794,7 +811,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-4" class="callout-4-contents callout-collapse collapse">
+<div id="callout-5" class="callout-5-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In August 2023, the company behind Maverik <a href="https://www.convenience.org/Media/Daily/2023/August/30/1-Maverik-Acquisition-of-Kum-Go_Ops">bought Kum &amp; Go</a>, another chain of convenience stores. In our data, 72 stores of Iowa changed their name between July 2025 and January 2026. The last two rows of the table above are the same store, before and after October 2025.</p>
 <p>If we treat them as two customers, Kum &amp; Go disappears one day, and Maverik begins with 72 stores and without any history. A model that learned from that would forecast nothing good for any of them. For us they are the same customer, and all its history goes under Maverik.</p>
@@ -1124,7 +1141,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <span id="cb5-12"><a href="#cb5-12" aria-hidden="true" tabindex="-1"></a>    drinking_holidays_next_4w<span class="op">=</span>holidays_between(parties, <span class="dv">0</span>, <span class="dv">27</span>),</span>
 <span id="cb5-13"><a href="#cb5-13" aria-hidden="true" tabindex="-1"></a>)</span></code></pre></div><button title="Copy to Clipboard" class="code-copy-button"><i class="bi"></i></button></div>
 <div class="callout callout-style-default callout-note callout-titled">
-<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-6-contents" aria-controls="callout-6" aria-expanded="false" aria-label="Toggle callout">
+<div class="callout-header d-flex align-content-center collapsed" data-bs-toggle="collapse" data-bs-target=".callout-7-contents" aria-controls="callout-7" aria-expanded="false" aria-label="Toggle callout">
 <div class="callout-icon-container">
 <i class="callout-icon"></i>
 </div>
@@ -1133,7 +1150,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </div>
 <div class="callout-btn-toggle d-inline-block border-0 py-1 ps-1 pe-0 float-end"><i class="callout-toggle"></i></div>
 </div>
-<div id="callout-6" class="callout-6-contents callout-collapse collapse">
+<div id="callout-7" class="callout-7-contents callout-collapse collapse">
 <div class="callout-body-container callout-body">
 <p>In 2025 we asked an API for the holidays of each year. That API moved to another address, and its new version doesn’t answer for 2012. We noticed then that we didn’t need it: a calendar follows rules. Memorial Day is the last Monday of May, and it will be the last Monday of May in 2040. The Python library <a href="https://holidays.readthedocs.io/">holidays</a> knows those rules for every state, and it works without a connection.</p>
 </div>
@@ -1929,6 +1946,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 </section>
 <section id="what-we-gained" class="level2">
 <h2 class="anchored" data-anchor-id="what-we-gained">What we gained</h2>
+<p>In 2025 we asked you to run the first pipeline around four times, and we apologized in case your computer couldn’t finish it. Then <a href="https://github.com/jospablo777/time_series_feature_store/blob/data-day-2025/README.md">we wrote</a>: “At this point, you should be thinking ‘That’s a lot of technical debt you have there.’ And you’re absolutely right.” We needed that debt to arrive on time to the workshop, and it was time to pay it 😅.</p>
 <p>When you design something for the second time, you should be able to say what is better. We ran both versions in the same laptop<a href="#fn3" class="footnote-ref" id="fnref3" role="doc-noteref"><sup>3</sup></a>, three times each, and we took the median:</p>
 <div class="light-content">
 <div class="quarto-figure quarto-figure-center">
