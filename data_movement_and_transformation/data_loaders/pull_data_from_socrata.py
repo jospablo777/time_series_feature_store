@@ -143,9 +143,10 @@ def load_data_from_api(schema,
         records_per_year
         .join(local_records, on="year", how="left", suffix="_in_db")
         .filter(pl.col("rows") != pl.col("rows_in_db").fill_null(0))
+        # By default we take every year. With a slow connection, the latest ones are enough to run
+        # the whole workshop: --var FIRST_YEAR=2022
+        .filter(pl.col("year") >= kwargs["FIRST_YEAR"])
         .sort("year")
-        # By default we take every year. If you only want to try the pipeline, take one or two:
-        # --var YEARS_PER_RUN=1
         .head(kwargs["YEARS_PER_RUN"])
         .select(
             "year",

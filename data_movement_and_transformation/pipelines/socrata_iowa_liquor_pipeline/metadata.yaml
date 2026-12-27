@@ -9,6 +9,7 @@ variables:
   DOMAIN: idh-be.iowa.gov
   DATASET_ID: 1051
   TABLE_DIR: ../data/iowa_liquor_sales
+  FIRST_YEAR: 2012
   YEARS_PER_RUN: 50
 variable_types:
   DOMAIN:
@@ -23,6 +24,12 @@ variable_types:
     type: string
     required: true
     description: Folder of the monthly Parquet files.
+  FIRST_YEAR:
+    type: integer
+    min: 2012
+    required: true
+    description: First year that we download. The data of Iowa begins in 2012, and with 2022 you download
+      a third of it.
   YEARS_PER_RUN:
     type: integer
     min: 1

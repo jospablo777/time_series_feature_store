@@ -1,0 +1,51 @@
+uuid: liquor_seasons
+name: liquor_seasons
+description: An example to learn how MageML works, with one block of each kind. It finds the best months
+  of each type of liquor.
+type: python
+tags: [0 example]
+
+variables:
+  TABLE_DIR: ../data/iowa_liquor_sales
+  SEASONS_FILE: ../data/liquor_seasons.csv
+  FIRST_YEAR: 2022
+  LAST_YEAR: 2025
+variable_types:
+  TABLE_DIR:
+    type: string
+    required: true
+    description: Folder with the monthly files that our ingestion pipeline writes.
+  SEASONS_FILE:
+    type: string
+    required: true
+    description: File for the result. You can open it in a spreadsheet.
+  FIRST_YEAR:
+    type: integer
+    min: 2012
+    required: true
+    description: First year that we look at.
+  LAST_YEAR:
+    type: integer
+    min: 2012
+    required: true
+    description: Last year that we look at. It has to be a complete one, or some months would count less
+      than others.
+
+blocks:
+- uuid: get_bottles_per_month
+  type: data_loader
+  language: sql
+  upstream_blocks: []
+  configuration:
+    data_provider: duckdb
+    data_provider_profile: default
+    export_write_policy: replace
+    exact_numbers: true
+- uuid: compute_season
+  type: transformer
+  language: python
+  upstream_blocks: [get_bottles_per_month]
+- uuid: export_liquor_seasons
+  type: data_exporter
+  language: python
+  upstream_blocks: [compute_season]
