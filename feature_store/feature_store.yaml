@@ -1,23 +1,24 @@
 # ==============================================================================
-# DEVELOPMENT
-#
 # Please consider that this file should not be committed to your git repo
 # since it contains credentials and other sensitive information. In this case
 # we have it in here to facilitate the learning.
 # ==============================================================================
 
-
-project: feature_store_time_series
-project_description: | 
-    Testing project's description
-repo_path: . 
-registry: ../data/registry.db
+project: iowa_liquor_sales
 provider: local
+
+# The catalog: which features exist, where they come from and who takes care of them
+registry: ../data/feature_store/registry.db
+
+# The history of each feature. Our Parquet files are the store, and DuckDB reads them
 offline_store:
-    type: duckdb
+  type: duckdb
+
+# The latest value of each feature, for when we need an answer in milliseconds
 online_store:
-    type: sqlite
-    path: ../data/online_store.db
+  type: sqlite
+  path: ../data/feature_store/online.db
+
 entity_key_serialization_version: 3
 auth:
-    type: no_auth
+  type: no_auth

@@ -1,68 +1,65 @@
-import pandas as pd
+import polars as pl
+from datetime import date
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-#  Fixed-date U.S. holidays we add if they are missing
-fixed_holidays = {
+# No calendar of public holidays has them, and we sell liquor. They fall on the same day every year
+DRINKING_HOLIDAYS = {
     "St. Patrick's Day": (3, 17),
-    "Cinco de Mayo":     (5, 5),
-    "Halloween":         (10, 31),
+    "Cinco de Mayo": (5, 5),
+    "Halloween": (10, 31),
 }
 
 
-
 @transformer
-def transform(df, *args, **kwargs):
+def transform(holidays, *args, **kwargs):
     """
-    Ensure “St. Patrick’s Day”, “Cinco de Mayo”, and “Halloween” exist for
-    every year present in the incoming holiday DataFrame.
+    Adds St. Patrick's Day, Cinco de Mayo and Halloween to every year of our calendar.
+
+    New variables:
+        drinking (Boolean): true for these three. The others stop the orders, and these ones empty
+                            the shelves, so we need to tell them apart.
+
+    Args:
+        holidays (pl.DataFrame): the output from the upstream parent block.
+
+    Returns:
+        pl.DataFrame: all the holidays, by date.
     """
+    years = holidays["date"].dt.year().unique()
+    party = pl.DataFrame(
+        [
+            {"date": date(year, month, day), "name": name}
+            for year in years
+            for name, (month, day) in DRINKING_HOLIDAYS.items()
+        ],
+        schema=holidays.schema,
+    )
 
-    # Build candidate rows for each year in the dataset
-    years = df["date"].dt.year.unique()
-    candidate_rows = [
-        {
-            "date":        pd.Timestamp(yr, m, d),
-            "name":        name,
-            "localName":   name,
-            "countryCode": "US",
-            "fixed":       True,
-            "global":      False,
-            "launchYear":  pd.NA,
-            "counties":    [],
-            "types":       ["Observance"],
-        }
-        for yr in years
-        for name, (m, d) in fixed_holidays.items()
-    ]
-    candidates = pd.DataFrame(candidate_rows)
-
-    # Keep only (date, name) pairs not already in the DataFrame
-    missing = candidates.merge(
-        df[["date", "name"]],
-        on=["date", "name"],
-        how="left",
-        indicator=True,
-    ).query('_merge == "left_only"').drop(columns="_merge")
-
-    # Append any missing holidays
-    if not missing.empty:
-        df = (
-            pd.concat([df, missing], ignore_index=True)
-              .sort_values("date")
-              .reset_index(drop=True)
-        )
-    else:
-        df = df.sort_values("date").reset_index(drop=True)
-
-    return df
+    report(f"Adding {', '.join(DRINKING_HOLIDAYS)}.", **kwargs)
+    return pl.concat([
+        holidays.with_columns(drinking=pl.lit(False)),
+        party.with_columns(drinking=pl.lit(True)),
+    ]).sort("date")
 
 
 @test
-def test_output(output, *args) -> None:
+def test_no_repeated_dates(output, *args) -> None:
     """
-    Template code for testing the output of the block.
+    Two holidays on the same day would count twice in the features of that week.
     """
-    assert output is not None, 'The output is undefined'
+    repeated = output.filter(pl.col("date").is_duplicated())
+    assert repeated.is_empty(), f"{len(repeated)} holidays share their date with another one"
+
+
+@test
+def test_three_parties_per_year(output, *args) -> None:
+    """
+    Each year has its three drinking holidays.
+    """
+    per_year = output.group_by(pl.col("date").dt.year().alias("year")).agg(pl.col("drinking").sum())
+    wrong = per_year.filter(pl.col("drinking") != len(DRINKING_HOLIDAYS))
+    assert wrong.is_empty(), f"These years miss a drinking holiday: {sorted(wrong['year'])}"

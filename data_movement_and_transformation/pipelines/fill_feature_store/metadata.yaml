@@ -1,319 +1,125 @@
-blocks:
-- all_upstream_blocks_executed: true
-  color: null
-  configuration:
-    file_path: data_loaders/get_monthly_data.py
-    file_source:
-      path: data_loaders/get_monthly_data.py
-  downstream_blocks:
-  - compute_monthly_calendar_features
-  - export_raw_sales_monthly_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_monthly_data
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_monthly_data
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - export_raw_weekly_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: add_unique_id
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - get_weekly_data
-  uuid: add_unique_id
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - store_brand_dummies
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_store_brands
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_store_brands
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - export_store_dummies
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: store_brand_dummies
-  retry_config: null
-  status: updated
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - get_store_brands
-  uuid: store_brand_dummies
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_store_dummies
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - store_brand_dummies
-  uuid: export_store_dummies
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - liquor_type_dummies
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_liquor_types
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_liquor_types
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - export_liquor_dummies
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: liquor_type_dummies
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - get_liquor_types
-  uuid: liquor_type_dummies
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_liquor_dummies
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - liquor_type_dummies
-  uuid: export_liquor_dummies
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_raw_sales_monthly_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - get_monthly_data
-  uuid: export_raw_sales_monthly_features
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - compute_weekly_calendar_features
-  - add_unique_id
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_weekly_data
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_weekly_data
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_raw_weekly_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - add_unique_id
-  uuid: export_raw_weekly_features
-- all_upstream_blocks_executed: true
-  color: null
-  configuration:
-    file_path: transformers/compute_weekly_calendar_features.py
-    file_source:
-      path: transformers/compute_weekly_calendar_features.py
-  downstream_blocks:
-  - export_weekly_calendar_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: compute_weekly_calendar_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - get_weekly_data
-  - get_holidays
-  - get_long_weekends
-  uuid: compute_weekly_calendar_features
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_weekly_calendar_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - compute_weekly_calendar_features
-  uuid: export_weekly_calendar_features
-- all_upstream_blocks_executed: true
-  color: null
-  configuration:
-    file_path: transformers/compute_monthly_calendar_features.py
-    file_source:
-      path: transformers/compute_monthly_calendar_features.py
-  downstream_blocks:
-  - export_monthly_calendar_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: compute_monthly_calendar_features
-  retry_config: null
-  status: updated
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - get_monthly_data
-  - get_holidays
-  - get_long_weekends
-  uuid: compute_monthly_calendar_features
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_monthly_calendar_features
-  retry_config: null
-  status: updated
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - compute_monthly_calendar_features
-  uuid: export_monthly_calendar_features
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - compute_monthly_calendar_features
-  - compute_weekly_calendar_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_holidays
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_holidays
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - compute_monthly_calendar_features
-  - compute_weekly_calendar_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_long_weekends
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_long_weekends
-cache_block_output_in_memory: false
-callbacks: []
-concurrency_config: {}
-conditionals: []
-created_at: '2025-05-25 23:49:17.659323+00:00'
-data_integration: null
-description: To manage and fill the feature store.
-executor_config: {}
-executor_count: 1
-executor_type: null
-extensions: {}
-name: fill_feature_store
-notification_config: {}
-remote_variables_dir: null
-retry_config: {}
-run_pipeline_in_one_process: false
-settings:
-  triggers: null
-spark_config: {}
-tags: []
-type: python
 uuid: fill_feature_store
-variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
-widgets: []
+name: fill_feature_store
+description: From the sales to the feature store. DuckDB calculates the features, and Feast makes them
+  available to train (offline store) and to predict (online store).
+type: python
+tags: [2 features]
+
+variables:
+  TABLE_DIR: ../data/iowa_liquor_sales
+  WEEKLY_SALES: ../data/weekly_sales.parquet
+  FIRST_YEAR: 2012
+  OFFLINE_STORE: ../data/feature_store/offline
+  FEATURE_REPO: ../feature_store
+  FEATURE_SERVICE: weekly_sales_v1
+  DAYS_TO_LOAD: 450
+  HORIZON: 8
+variable_types:
+  TABLE_DIR:
+    type: string
+    required: true
+    description: Folder with the monthly files that our ingestion pipeline writes.
+  WEEKLY_SALES:
+    type: string
+    required: true
+    description: File with the bottles of each customer, week by week.
+  FIRST_YEAR:
+    type: integer
+    min: 1970
+    required: true
+    description: First year of the calendar. Our sales begin in 2012.
+  OFFLINE_STORE:
+    type: string
+    required: true
+    description: Folder with the history of the features.
+  FEATURE_REPO:
+    type: string
+    required: true
+    description: Folder with the definitions of Feast.
+  FEATURE_SERVICE:
+    type: string
+    required: true
+    description: The list of features that our model needs.
+  DAYS_TO_LOAD:
+    type: integer
+    min: 430
+    required: true
+    description: How many days of features go to the online store. The calendar of a week carries the
+      date of one year before, and we ask for weeks that began up to two months ago.
+  HORIZON:
+    type: integer
+    min: 1
+    max: 45
+    required: true
+    description: How many weeks ahead we forecast.
+
+blocks:
+# The sales. DuckDB joins these SQL blocks in as few queries as it can
+- uuid: get_weekly_data
+  type: data_loader
+  language: sql
+  upstream_blocks: []
+  configuration: &duckdb
+    data_provider: duckdb
+    data_provider_profile: default
+    export_write_policy: replace
+    exact_numbers: true
+- uuid: export_weekly_sales
+  type: data_exporter
+  language: python
+  upstream_blocks: [get_weekly_data]
+- uuid: compute_sales_history
+  type: transformer
+  language: sql
+  upstream_blocks: [get_weekly_data]
+  configuration: *duckdb
+- uuid: compute_last_year_sales
+  type: transformer
+  language: sql
+  upstream_blocks: [get_weekly_data]
+  configuration: *duckdb
+
+# The calendar
+- uuid: get_holidays
+  type: data_loader
+  language: python
+  upstream_blocks: []
+- uuid: add_drinking_holidays
+  type: transformer
+  language: python
+  upstream_blocks: [get_holidays]
+- uuid: compute_weekly_calendar_features
+  type: transformer
+  language: python
+  upstream_blocks: [add_drinking_holidays]
+
+# The offline store. Until here, nobody needs Feast
+- uuid: export_features
+  type: data_exporter
+  language: python
+  upstream_blocks:
+  - compute_sales_history
+  - compute_last_year_sales
+  - compute_weekly_calendar_features
+
+# Feast. These blocks run in our worker, an environment with pandas 2
+- uuid: apply_feature_definitions
+  type: custom
+  language: python
+  upstream_blocks: [export_features]
+  configuration: &feast
+    python_worker: feast
+- uuid: materialize_features
+  type: data_exporter
+  language: python
+  upstream_blocks: [apply_feature_definitions]
+  configuration: *feast
+- uuid: get_weeks_to_forecast
+  type: data_loader
+  language: python
+  upstream_blocks: [materialize_features]
+- uuid: compare_stores
+  type: custom
+  language: python
+  upstream_blocks: [get_weeks_to_forecast]
+  configuration: *feast
