@@ -1,6 +1,6 @@
 # The feature store
 
-Here we say what each feature means. The values are in files that the pipeline `fill_feature_store` writes, and [Feast](https://feast.dev/) uses the definitions of this folder to find them.
+Here we say what each feature means. The values are in files that the pipeline `fill_feature_store` writes, and [Feast](https://feast.dev/) uses the definitions of this folder to find them. The definitions of our first version are in the [tag of 2025](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025/feature_store).
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../communication/img/diagrams/definitions-dark.svg">
@@ -66,7 +66,3 @@ Three things to remember when you choose the date of a feature:
 - The `event_timestamp` is the first day on which you could have calculated the value. Our weeks end on Sunday, so their features have the date of the next Monday.
 - The `ttl` says how old a value can be. After that time, Feast answers with an empty value.
 - Write the dates in UTC.
-
-## The definitions of 2025
-
-The folders `data_sources`, `feature_views`, and `feature_services`, with an "s" and without `.py`, are from our first version. Feast doesn't read them, because they are in [.feastignore](.feastignore).

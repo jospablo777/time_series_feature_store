@@ -1,6 +1,6 @@
 # The pipelines
 
-This folder is our [MageML](https://github.com/jospablo777/mage-ml) project. It has four pipelines that bring the sales, fill the feature store, train the model, and make the forecast. There is also a small one to learn. The [README of the project](../README.md) explains how to install everything, and the [tutorial](https://jospablo777.github.io/time_series_feature_store/tutorial.html) explains why each block is there.
+This folder is our [MageML](https://github.com/jospablo777/mage-ml) project. It has four pipelines that bring the sales, fill the feature store, train the model, and make the forecast. There is also a small one to learn. The [README of the project](../README.md) explains how to install everything, and the [tutorial](https://jospablo777.github.io/time_series_feature_store/tutorial.html) explains why each block is there. The pipelines of our first version are in the [tag of 2025](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025/data_movement_and_transformation).
 
 ```bash
 uv run mage run . fill_feature_store                               # a pipeline
@@ -121,7 +121,3 @@ uv run mage start .
 ```
 
 The ingestion looks for new sales every day at 13:00 UTC. When it ends, the features start, and after them the prediction. The training runs on the 10th of each month.
-
-## The pipelines of 2025
-
-Here you will also find the nine pipelines of our first version, and their blocks: `example_1`, `holidays_us`, `long_weekends_us`, `prediction_dataset_weekly`, and the five that begin with `total_sales`. They need a database that we filled from the old API of Iowa, so they don't run anymore. If you are curious about them, read them in the [tag of 2025](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025), where everything is still in its place.
