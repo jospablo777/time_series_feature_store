@@ -8,7 +8,8 @@ This folder has the source of our [website](https://jospablo777.github.io/time_s
 | `tutorial.qmd` | The tutorial |
 | `code.lua` | Puts the code of the project in both. The code that you read is always the one that runs |
 | `diagrams/` | The drawings and the charts, made with Python |
-| `img/` | The drawings that come out of that folder, and the pictures |
+| `interactive/` | The chart that you can move, in JavaScript and without libraries. Both pages have it |
+| `img/` | The drawings that come out of `diagrams/`, and the pictures |
 | `styles/` | The colors and the fonts, for light and dark mode |
 
 ## Render the website

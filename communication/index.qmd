@@ -27,6 +27,7 @@ format:
 filters:
   - code.lua
   - diagrams/diagrams.lua
+  - interactive/time_travel.lua
 editor: source
 # In the presentation, S opens the notes of each slide, and D changes between light and dark
 ---
@@ -556,6 +557,16 @@ For us, this is the main reason to have a feature store. Go slowly here, and let
 `rows` has the questions, and the day of each one is in the column `event_timestamp`. Feast adds one column per feature.
 
 In 2025 we did this join in 14 pieces, because the complete one didn't fit in the RAM. Now it takes around one second.
+
+## Move the day of the question {.part-6}
+
+::: {.time-travel}
+Here you would see a chart that you can move, and it needs JavaScript. If you ask on Monday, December 22, 2025, the last week has 916 bottles. With the wrong date it has 1,826, the ones of a Christmas week that has just started.
+:::
+
+::: {.notes}
+Move the day slowly until it passes Christmas. The values only change on Mondays. Then go back to December 22, turn on the wrong date, and ask the room where those 1,826 bottles come from.
+:::
 
 ## One wrong date {.part-6}
 

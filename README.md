@@ -5,7 +5,7 @@ Welcome to our feature store workshop. We take the liquor sales of Iowa, turn th
 You can follow it in two ways:
 
 - [The presentation](https://jospablo777.github.io/time_series_feature_store/), with the ideas and many drawings
-- [The tutorial](https://jospablo777.github.io/time_series_feature_store/tutorial.html), with the explanation of each step
+- [The tutorial](https://jospablo777.github.io/time_series_feature_store/tutorial.html), with the explanation of each step and [a chart that you can move](https://jospablo777.github.io/time_series_feature_store/tutorial.html#one-wrong-date)
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="communication/img/diagrams/system-dark.svg">

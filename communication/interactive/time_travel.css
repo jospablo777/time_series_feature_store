@@ -1,0 +1,102 @@
+/* The chart that you can move (time_travel.js), with the colors of our drawings. Quarto writes the mode
+   of the page in the class of the body. */
+@font-face { font-family: "Work Sans"; src: url("../../../styles/fonts/WorkSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+
+.time-travel {
+  --ink: #1E2A38; --soft: #52687A; --page: #FFFFFF; --card: #EEF1F4; --line: #DDE3E9; --unknown: #C9D2DA;
+  --last: #FF6F61; --four: #FFD966; --thirteen: #00A8CC; --year: #9AA9B6; --older: #DDE3E9;
+  --alarm: #C92A2A; --alarm-card: #FFE1DD;
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8l-4 4l4 4M16 8l4 4l-4 4M4 12h16'/%3E%3C/svg%3E");
+  margin: 1.6rem 0; padding: 1.1em 1.2em 1.2em;
+  border: 1px solid var(--line); border-radius: 12px;
+  color: var(--ink); background: var(--page);
+  font-family: "Work Sans", "Helvetica Neue", Arial, sans-serif; font-size: 0.92rem; line-height: 1.45;
+}
+body.quarto-dark .time-travel {
+  --ink: #E6EBF0; --soft: #A9B8C6; --page: #1B2733; --card: #22303E; --line: #34465A; --unknown: #3D5063;
+  --last: #FF7F72; --four: #E9C04B; --thirteen: #1DB4D6; --year: #5F7486; --older: #2F4153;
+  --alarm: #FF9A90; --alarm-card: #4A2D2E;
+  --arrows: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%2317212C' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M8 8l-4 4l4 4M16 8l4 4l-4 4M4 12h16'/%3E%3C/svg%3E");
+}
+.time-travel p { margin: 0; }
+.time-travel strong { font-weight: 650; }
+
+/* The question and the switch */
+.time-travel .top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.5em 1.5em; }
+.time-travel .top p { font-size: 1.12em; text-wrap: balance; }
+.time-travel label { display: flex; align-items: center; gap: 0.55em; font-weight: 600; cursor: pointer; }
+.time-travel [type=checkbox] {
+  appearance: none; flex: none; position: relative; width: 2.5em; height: 1.4em; margin: 0;
+  border-radius: 1em; background: var(--soft); cursor: pointer; transition: background 0.15s;
+}
+.time-travel [type=checkbox]::before {
+  content: ""; position: absolute; top: 0.2em; left: 0.2em; width: 1em; height: 1em;
+  border-radius: 50%; background: #FFFFFF; transition: translate 0.15s;
+}
+.time-travel [type=checkbox]:checked { background: var(--alarm); }
+.time-travel [type=checkbox]:checked::before { translate: 1.1em 0; }
+.time-travel :is([type=checkbox], [type=range]):focus-visible { outline: 3px solid var(--thirteen); outline-offset: 3px; }
+
+/* The chart. The bars are an SVG that takes the whole width, and the texts are above it. The numbers of
+   the axis have their own space on the left */
+.time-travel .stage { margin-left: 2.9em; }
+.time-travel .title { margin: 0.9em 0 0.5em; color: var(--soft); font-size: 0.88em; font-weight: 600; }
+.time-travel .chart { position: relative; height: 13em; cursor: ew-resize; touch-action: pan-y; user-select: none; }
+.time-travel svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; max-width: none; margin: 0; }
+.time-travel .chart i { position: absolute; left: 0; right: 0; height: 1px; background: var(--line); font-style: normal; }
+.time-travel .chart i span { position: absolute; right: 100%; margin-right: 0.7em; translate: 0 -50%; color: var(--soft); font-size: 0.76em; }
+.time-travel .chart span { white-space: nowrap; line-height: 1.3; }
+.time-travel .future { container-type: inline-size; position: absolute; right: 0; top: 0; bottom: 0; overflow: hidden; background: var(--card); }
+.time-travel .future p { padding: 0.35em 0.7em; color: var(--soft); font-size: 0.8em; font-weight: 600; line-height: 1.3; text-align: right; white-space: nowrap; }
+@container (max-width: 16em) { .time-travel .future span { display: none; } }
+@container (max-width: 6em) { .time-travel .future p { display: none; } }
+.time-travel .christmas { position: absolute; bottom: 79%; margin-left: 0.4em; font-size: 0.82em; font-weight: 650; }
+.time-travel .today { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--ink); }
+.time-travel .w1 { fill: var(--last); }
+.time-travel .w4 { fill: var(--four); }
+.time-travel .w13 { fill: var(--thirteen); }
+.time-travel .w52 { fill: var(--year); }
+.time-travel .wolder { fill: var(--older); }
+.time-travel .unknown { fill: var(--unknown); }
+
+/* The line below the bars is the slider. It is wider than the chart by the size of its button, so the
+   button is always below the day that it means */
+.time-travel [type=range] {
+  appearance: none; display: block; position: relative; z-index: 1;
+  width: calc(100% + 2em); height: 2em; margin: -1em -1em 0; padding: 0; border: 0;
+  background: linear-gradient(var(--soft), var(--soft)) center / calc(100% - 2em) 2px no-repeat; cursor: ew-resize;
+}
+.time-travel [type=range]::-webkit-slider-thumb {
+  appearance: none; width: 2em; height: 2em; border: 3px solid var(--page); border-radius: 50%; background: var(--ink) var(--arrows) center / 72% no-repeat;
+}
+.time-travel [type=range]::-moz-range-thumb {
+  box-sizing: border-box; width: 2em; height: 2em; border: 3px solid var(--page); border-radius: 50%; background: var(--ink) var(--arrows) center / 72% no-repeat;
+}
+.time-travel .months { position: relative; height: 1.4em; margin-top: -0.1em; color: var(--soft); font-size: 0.8em; }
+.time-travel .months span { position: absolute; white-space: nowrap; }
+.time-travel .months span::before { content: ""; position: absolute; left: 0; top: -1.1em; width: 1px; height: 0.5em; background: var(--soft); }
+
+/* The answer. It keeps the space of its longest text, so the page doesn't jump while you move the day */
+.time-travel output { display: block; min-height: 3em; margin: 0.7em 0 0.8em; }
+.time-travel.wrong output strong:last-child { color: var(--alarm); }
+.time-travel dl { display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.7em; margin: 0; }
+.time-travel dl > div { padding: 0.65em 0.8em 0.7em; border-radius: 8px; background: var(--card); border-left: 5px solid var(--chip); }
+.time-travel dl > div:nth-child(1) { --chip: var(--last); }
+.time-travel dl > div:nth-child(2) { --chip: var(--four); }
+.time-travel dl > div:nth-child(3) { --chip: var(--thirteen); }
+.time-travel dl > div:nth-child(4) { --chip: var(--year); }
+.time-travel dt { color: var(--soft); font-family: "JetBrains Mono", SFMono-Regular, Menlo, Consolas, monospace; font-size: 0.76em; font-weight: 500; }
+.time-travel dd { margin: 0; font-size: 1.55em; font-weight: 700; line-height: 1.3; }
+.time-travel dd.right { min-height: 1.4em; color: var(--soft); font-size: 0.8em; font-weight: 500; line-height: 1.4; }
+.time-travel.wrong dl > div { background: var(--alarm-card); }
+.time-travel.wrong dd:not(.right) { color: var(--alarm); }
+
+@media (max-width: 767px) {
+  .time-travel { padding: 1em 0.9em; }
+  .time-travel dl { grid-template-columns: repeat(2, 1fr); }
+  .time-travel output { min-height: 7.3em; }
+  .time-travel .months span:nth-child(even) { display: none; }
+  .time-travel dl > div { padding: 0.6em 0.55em; }
+  .time-travel dd.right { font-size: 0.74em; }
+}
+@media print { .time-travel label { display: none; } }

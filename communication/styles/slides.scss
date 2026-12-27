@@ -236,3 +236,12 @@ $code-inline-font-size: 0.86em;
 :root:not(.dark) #mode .sun, :root.dark #mode .moon { display: none; }
 
 @media print { #mode { display: none; } }
+
+/* The chart that you can move. The slide gives it less space than the tutorial */
+.reveal .time-travel { margin: 0; padding: 0.9em 1.2em 1em; font-size: 0.62em; }
+.reveal .time-travel p { margin: 0; }
+.reveal .time-travel .title { margin: 0.5em 0 0.3em; }
+.reveal .time-travel .chart { height: 12.4em; }
+.reveal .time-travel dl { display: grid; margin: 0; }
+.reveal .time-travel dd { margin: 0; }
+.reveal .time-travel dt { font-weight: 500; }

@@ -149,6 +149,15 @@ def example():
     )
 
 
+def time_travel():
+    """
+    The same customer, for the chart that the reader can move. It shows two years, and the first
+    Monday needs the 52 weeks before it, so we take three.
+    """
+    weeks = pl.read_parquet(DATA / "weekly_sales.parquet").filter(**CUSTOMER).sort("week")
+    return weeks.select("week", pl.col("bottles").cast(pl.Int64)).tail(3 * 52)
+
+
 def liquor_seasons():
     """
     The result of our small example: a row per liquor, and a column per month.
@@ -242,5 +251,6 @@ if __name__ == "__main__":
     save("exam", year_of_exam(answers))
     save("sizes", sizes(answers))
     save("example", example())
+    save("time_travel", time_travel())
     save("liquor_seasons", liquor_seasons())
     save("code", code())
