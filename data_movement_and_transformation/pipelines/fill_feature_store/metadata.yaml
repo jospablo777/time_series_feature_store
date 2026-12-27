@@ -54,7 +54,7 @@ variable_types:
     description: How many weeks ahead we forecast.
 
 blocks:
-# The sales. DuckDB joins these SQL blocks in as few queries as it can
+# The sales. DuckDB makes one table with each SQL block
 - uuid: get_weekly_data
   type: data_loader
   language: sql

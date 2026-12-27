@@ -13,7 +13,7 @@ if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
 
-# MLflow tells us each step it takes. We only want to hear about problems
+# MLflow prints a line for each step. We only want to see the problems
 logging.getLogger("mlflow").setLevel(logging.ERROR)
 warnings.filterwarnings("ignore", module="mlflow")
 
@@ -23,9 +23,9 @@ def register(data, errors, *args, **kwargs):
     """
     Trains the model that we will use, and stores it with everything we need to know about it.
 
-    The exam told us how good our recipe is. The model that took it didn't study the last year, and
-    the last year is the one that looks more like tomorrow. So now we follow the same recipe with
-    all the rows, and this is the model that goes to work.
+    The exam measured how good our method is, with a model that didn't use the last year. That year
+    is the one that looks more like tomorrow. So now we train again with all the rows, and this is
+    the model that makes the forecasts.
 
     MLflow gives it a version number. When the run ends, MageML reads releases/weekly_sales.yaml and
     decides if this version takes the place of the one in use.

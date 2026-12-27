@@ -1,7 +1,7 @@
 -- What each customer has been buying, week after week.
 --
--- Each row is a photo taken on a Monday: it only knows the weeks that already ended. That date is
--- the event_timestamp, and Feast uses it to give each training row what we knew that day, and
+-- Each row says what we knew on a Monday, so it only uses the weeks that had already ended. That
+-- date is the event_timestamp. Feast uses it to give each training row what we knew that day, and
 -- nothing from the future.
 
 SELECT

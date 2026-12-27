@@ -13,9 +13,9 @@ def take_the_exam(data, *args, **kwargs):
     Trains a model with the past, and asks it about the year it has never seen.
 
     New variables:
-        model (Float64): the bottles that the model expects.
-        last_week, first_guess (Float64): the bottles that two simple methods expect. If the model
-            can't beat them, we don't need a model.
+        model (Float64): the forecast of the model, in bottles.
+        last_week, first_guess (Float64): the forecasts of two simple methods. If the model can't
+            beat them, we don't need a model.
 
     Args:
         data (pd.DataFrame): the questions, with their features and answers.

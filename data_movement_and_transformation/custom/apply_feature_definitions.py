@@ -12,7 +12,7 @@ if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
 
-# Feast tells us each time it opens the registry. We only want to hear about problems
+# Feast prints a line each time it opens the registry. We only want to see the problems
 logging.getLogger("feast").setLevel(logging.WARNING)
 
 
@@ -26,7 +26,7 @@ def apply_definitions(*args, **kwargs):
         uv run feast apply
 
     Feast reads our Python files and writes in the registry which features exist. We do it in each
-    run, so the catalog always tells the truth about the data that comes next.
+    run, so the catalog always describes the data that comes next.
 
     This block and the next one run in our Feast worker, a separate environment. Feast needs
     pandas 2, and the rest of our project already works with pandas 3.
@@ -37,7 +37,7 @@ def apply_definitions(*args, **kwargs):
     repo = Path(kwargs["FEATURE_REPO"]).resolve()
     feast = Path(sys.executable).with_name("feast")
     result = subprocess.run([feast, "apply"], cwd=repo, capture_output=True, text=True)
-    # Feast explains what is wrong in the definitions, so we show its words
+    # Feast writes here what is wrong in the definitions, so we show it
     assert result.returncode == 0, result.stderr
 
     store = FeatureStore(repo_path=repo)

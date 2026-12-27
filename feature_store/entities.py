@@ -1,6 +1,6 @@
 """
 The entities are the "who" of our features. With a store brand, a type of liquor and a week, Feast
-knows which row you are asking for.
+can find the row you are asking for.
 """
 from feast import Entity, Project, ValueType
 

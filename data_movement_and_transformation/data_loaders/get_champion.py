@@ -13,7 +13,7 @@ def find_champion(*args, **kwargs):
     """
     Asks MLflow which version of our model is in use.
 
-    The model knows which list of features it studied, so we don't write it again in this pipeline.
+    The version has a tag with its list of features, so we don't write it again in this pipeline.
     If one day we train with weekly_sales_v2, the champion continues with v1 until the new model
     wins, and nobody has to remember to change a variable that day.
 

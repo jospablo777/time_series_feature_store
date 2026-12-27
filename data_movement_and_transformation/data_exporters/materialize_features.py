@@ -12,7 +12,7 @@ if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
 
-# Feast tells us each time it opens the registry. We only want to hear about problems
+# Feast prints a line each time it opens the registry. We only want to see the problems
 logging.getLogger("feast").setLevel(logging.WARNING)
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 

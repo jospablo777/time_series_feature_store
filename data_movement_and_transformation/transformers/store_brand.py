@@ -13,8 +13,8 @@ BRANDS = {
     "Smokin' Joe's": r"SMOKIN[ '\-]*JOE'?S",
     "Casey's": r"\bCASEY'?S\b",
     # Maverik bought Kum & Go in 2023, and in July 2025 the stores of Iowa began to change their
-    # name. For us they are the same customer. With two brands, Kum & Go would vanish one day, and
-    # Maverik would be born without a past to learn from.
+    # name. For us they are the same customer. With two brands, Kum & Go would stop buying one day,
+    # and Maverik would begin without any history.
     "Maverik": r"\bMAVERIK\b|KUM\s*&\s*GO",
     "Hy-Vee": r"\bHY-?VEE\b",
     "Fareway": r"\bFAREWAY\b",

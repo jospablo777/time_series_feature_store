@@ -12,7 +12,7 @@ def export_data(data, *args, **kwargs):
     """
     Writes the forecast in a file with the date of its data.
 
-    With new sales we write a new file, so we never forget what we said. If we run the pipeline
+    With new sales we write a new file, so we keep all our old forecasts. If we run the pipeline
     twice with the same sales, the second run replaces the file of the first one.
 
     Args:

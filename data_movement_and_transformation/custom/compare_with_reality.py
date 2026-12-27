@@ -14,7 +14,7 @@ def compare(file, *args, **kwargs):
     Looks for our old forecasts and compares them with what happened.
 
     The exam says how good the model was with last year. This says how good it is with the weeks
-    that nobody knew when we trained it, and it's how we notice that the model is getting old.
+    that nobody knew when we trained it. When this error grows, it's time to train again.
 
     The first time you run this pipeline there is nothing to compare. Come back when Iowa publishes
     the next month.

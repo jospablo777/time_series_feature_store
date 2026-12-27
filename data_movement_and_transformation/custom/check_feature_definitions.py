@@ -12,12 +12,12 @@ if 'test' not in globals():
 @custom
 def compare_definitions(champion, *args, **kwargs):
     """
-    Checks that the features are still the ones our model studied.
+    Checks that the features are still the ones we trained our model with.
 
     Imagine that tomorrow somebody changes first_guess from 13 weeks to 8. All the pipelines keep
-    running, nobody sees an error, and our model corrects a number it doesn't know. When we trained
-    it, we stored a description of its features (their types, their sources and their code), and
-    here we compare it with the ones of today.
+    running, nobody sees an error, and our forecasts are wrong. When we trained the model, we stored
+    a description of its features (their types, their sources and their code), and here we compare
+    it with the ones of today.
 
     Args:
         champion (pd.DataFrame): the version of the model in use.
@@ -44,5 +44,5 @@ def test_same_features(differences, *args) -> None:
     """
     assert differences.empty, (
         f"The features changed since we trained the model: {differences['difference'].tolist()}. "
-        "Run train_weekly_sales, and the next forecast will use a model that knows them."
+        "Run train_weekly_sales, and the next forecast will use a model trained with them."
     )

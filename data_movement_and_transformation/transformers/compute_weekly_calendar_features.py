@@ -86,7 +86,7 @@ def test_thanksgiving(output, *args) -> None:
     week = output.row(by_predicate=pl.col("week") == "2026-11-23", named=True)
     before = output.row(by_predicate=pl.col("week") == "2026-11-16", named=True)
     assert week["holidays_this_week"] == 1, "The week of Thanksgiving has no holiday"
-    assert before["holidays_next_week"] == 1, "The week before doesn't see Thanksgiving coming"
+    assert before["holidays_next_week"] == 1, "The week before doesn't count the holiday of the next one"
 
 
 @test

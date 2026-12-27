@@ -18,10 +18,10 @@ def write_offline_store(sales_history, last_year_sales, weekly_calendar, *args, 
     Args:
         sales_history (pd.DataFrame): what each customer has been buying.
         last_year_sales (pd.DataFrame): what they bought in the same season of last year.
-        weekly_calendar (pl.DataFrame): what the calendar says about each week.
+        weekly_calendar (pl.DataFrame): the holidays of each week, and its place in the year.
 
     Returns:
-        pl.DataFrame: one row per file, with its number of rows and the last date it knows about.
+        pl.DataFrame: one row per file, with its number of rows and its last date.
     """
     offline_store = Path(kwargs["OFFLINE_STORE"])
     offline_store.mkdir(parents=True, exist_ok=True)
@@ -35,8 +35,8 @@ def write_offline_store(sales_history, last_year_sales, weekly_calendar, *args, 
     for name, table in tables.items():
         path = offline_store / f"{name}.parquet"
         unfinished = path.with_suffix(".tmp")
-        # Feast compares these dates with the date of each training row, in UTC. If we don't write
-        # the time zone, each library supposes the one it likes.
+        # Feast compares these dates with the date of each training row, in UTC, so we write the
+        # time zone in the file
         table = table.with_columns(pl.col("event_timestamp").dt.replace_time_zone("UTC"))
         table.sort("event_timestamp").write_parquet(unfinished)
         unfinished.replace(path)

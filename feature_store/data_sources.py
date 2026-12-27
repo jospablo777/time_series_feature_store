@@ -1,5 +1,5 @@
 """
-Where the features live. Our MageML pipeline fill_feature_store writes these files, and Feast only
+Where the features are. Our MageML pipeline fill_feature_store writes these files, and Feast only
 reads them.
 """
 from pathlib import Path

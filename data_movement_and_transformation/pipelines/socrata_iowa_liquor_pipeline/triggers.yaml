@@ -13,5 +13,5 @@ triggers:
   start_time: 2026-01-01
   status: inactive
   settings:
-    # A run that is still downloading isn't disturbed by the next one
+    # If a run is still downloading, the next one doesn't start
     skip_if_previous_running: true

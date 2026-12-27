@@ -1,11 +1,11 @@
 """
-Our model, in three functions. We use them to train, to evaluate and to predict, so the three moments
-work in the same way.
+Our model, in three functions. We use them to train, to evaluate and to predict, so the three
+moments work in the same way.
 """
 import lightgbm as lgb
 
-# These columns travel with our data, and the model can't use them. The first two say which week it is
-# (the model already has the calendar), and the other two are the answer and who can see it.
+# These columns are in our data, and the model can't use them. The first two are dates (the model
+# already has the calendar), bottles is the answer, and split says if the row is of the exam.
 NOT_FOR_THE_MODEL = ["week", "event_timestamp", "bottles", "split"]
 
 PARAMETERS = {
@@ -13,7 +13,7 @@ PARAMETERS = {
     "objective": "l1",
     "learning_rate": 0.05,
     "num_leaves": 63,
-    # A leaf needs 100 examples, so the model can't learn by heart what one customer did one week
+    # A leaf needs 100 examples, so the model can't make a rule for one week of one customer
     "min_data_in_leaf": 100,
     # Each tree sees 70% of the features and 80% of the rows, and the trees end up being different
     "feature_fraction": 0.7,
@@ -49,10 +49,10 @@ def train_model(data):
     """
     Trains one model for all the customers and all the weeks ahead.
 
-    The model doesn't learn bottles, it learns corrections. If our first guess was 100 bottles and
-    they bought 120, the answer is 1.2. What it learns from Hy-Vee, with 41,000 bottles of vodka per
-    week, also works for a small shop. We tried to learn the bottles directly, and the model missed
-    14.2 of each 100. With the corrections it misses 13.5.
+    The model learns corrections. If our first guess was 100 bottles and they bought 120, the
+    answer is 1.2. What it learns from Hy-Vee, with 41,000 bottles of vodka per week, also works for
+    a small shop. We tried to learn the bottles directly, and the model missed 14.2 of each 100.
+    With the corrections it misses 13.5.
 
     Args:
         data (pd.DataFrame): the rows, with their features and the bottles they really bought.
@@ -76,7 +76,7 @@ def forecast_bottles(model, data):
     Returns:
         pd.Series: the bottles we expect in each row.
     """
-    # The model remembers the names of its inputs and their order
+    # The model has the names of its inputs, in order
     correction = model.predict(model_inputs(data)[model.feature_name()])
     return (data["first_guess"] * correction).clip(lower=0)
 

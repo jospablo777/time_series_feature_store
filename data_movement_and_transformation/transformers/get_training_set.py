@@ -9,7 +9,7 @@ if 'transformer' not in globals():
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
-# Feast tells us each time it opens the registry. We only want to hear about problems
+# Feast prints a line each time it opens the registry. We only want to see the problems
 logging.getLogger("feast").setLevel(logging.WARNING)
 warnings.filterwarnings("ignore", category=DeprecationWarning)
 
@@ -34,17 +34,17 @@ def join_features(rows, *args, **kwargs):
     data = store.get_historical_features(entity_df=rows, features=service).to_df()
 
     # If all the features of a question are older than their ttl, some offline stores of Feast leave
-    # the question out and say nothing.
+    # the question out, without any message.
     assert len(data) == len(rows), f"Feast lost {len(rows) - len(data):,} questions"
 
-    # Feast doesn't promise an order. Our model takes samples of the rows by their position, so with
-    # another order we would get another model.
+    # Feast can return the rows in any order. Our model takes samples of the rows by their position,
+    # so with another order we would get another model.
     data = data.sort_values(
         ["event_timestamp", "store_brand", "liquor_type", "horizon"], ignore_index=True
     )
 
     # Feast also returns the columns it needed to calculate first_guess. The online store won't
-    # give them to us when we predict, so we take only what our service promises.
+    # give them to us when we predict, so we only take the features of our service.
     features = [
         feature.name
         for view in service.feature_view_projections

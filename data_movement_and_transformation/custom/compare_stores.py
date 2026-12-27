@@ -22,9 +22,9 @@ def compare_stores(weeks, *args, **kwargs):
     """
     Asks both stores for the same features and compares the answers.
 
-    Our model learns with the offline store and predicts with the online one. If they disagree, the
-    model works with numbers it has never seen, and nobody gets an error message. In machine
-    learning this is called training-serving skew, and here is where we would catch it.
+    Our model learns with the offline store and predicts with the online one. If their values are
+    different, the model works with numbers it has never seen, and nobody gets an error message. In
+    machine learning this is called training-serving skew, and here is where we would catch it.
 
     Args:
         weeks (pd.DataFrame): what we have to forecast.
@@ -45,7 +45,7 @@ def compare_stores(weeks, *args, **kwargs):
         rows.assign(event_timestamp=datetime.now(timezone.utc)), service
     ).to_df()
 
-    # Neither of them promises an order for the rows
+    # The rows can come in any order, and we are going to compare them one by one
     online = online.set_index(keys).sort_index()
     offline = offline.set_index(keys).sort_index()
 
@@ -70,7 +70,7 @@ def test_both_stores_agree(summary, *args) -> None:
     Not even one value can be different.
     """
     wrong = summary[summary["different"] > 0]
-    assert wrong.empty, f"The stores disagree in: {wrong.to_dict('records')}"
+    assert wrong.empty, f"The stores have different values in: {wrong.to_dict('records')}"
 
 
 @test

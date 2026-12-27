@@ -20,8 +20,8 @@ def transform(holidays, *args, **kwargs):
     Adds St. Patrick's Day, Cinco de Mayo and Halloween to every year of our calendar.
 
     New variables:
-        drinking (Boolean): true for these three. The others stop the orders, and these ones empty
-                            the shelves, so we need to tell them apart.
+        drinking (Boolean): true for these three. The others stop the orders and these ones don't,
+                            so we need to tell them apart.
 
     Args:
         holidays (pl.DataFrame): the output from the upstream parent block.

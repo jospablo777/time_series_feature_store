@@ -15,7 +15,7 @@ def predict(data, champion, *args, **kwargs):
 
     New variables:
         forecast (Float64): the bottles we expect.
-        model_version (Int64): the version of the model that said it.
+        model_version (Int64): the version of the model that made the forecast.
 
     Args:
         data (pd.DataFrame): what we have to forecast, with its features.
@@ -50,8 +50,8 @@ def test_all_have_a_forecast(output, *args) -> None:
 @test
 def test_not_far_from_the_first_guess(output, *args) -> None:
     """
-    The model corrects our first guess. If the total is less than half or more than double, the
-    model received something it doesn't know.
+    The model corrects our first guess. If the total is less than half or more than double, some
+    feature has wrong values.
     """
     ratio = output["forecast"].sum() / output["first_guess"].sum()
     assert 0.5 < ratio < 2, f"The forecast is {ratio:.1f} times our first guess"

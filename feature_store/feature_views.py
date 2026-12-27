@@ -29,7 +29,7 @@ sales_history = FeatureView(
         Field(name="weeks_with_orders_13w", dtype=Float64, description="Share of the last 13 weeks with orders, from 0 to 1"),
         Field(name="bottle_price_13w", dtype=Float64, description="Dollars per bottle in the last 13 weeks. Null if they bought nothing"),
     ],
-    description="What each customer has been buying. It only knows the weeks that already ended",
+    description="What each customer has been buying. It only has the weeks that already ended",
     owner="Forecasting team",
 )
 
@@ -90,9 +90,9 @@ def first_guess(inputs: pd.DataFrame) -> pd.DataFrame:
         "bottles_std_13w", "last_year_bottles", "last_year_avg_3w", "last_year_avg_13w",
     ]].clip(lower=0)
 
-    # A customer that goes from 1 bottle to 3 didn't triple its season. With two more bottles on
-    # each side, the small customers stay calm, and the big ones don't notice. A new customer has
-    # no last year, so it has no season.
+    # A small customer that goes from 1 bottle to 3 would have a season of 3. With two more bottles
+    # on each side it is 1.67, and with thousands of bottles almost nothing changes. A new customer
+    # has no last year, so it has no season.
     season = (sales["last_year_avg_3w"] + 2) / (sales["last_year_avg_13w"] + 2)
     season = season.fillna(1.0)
 
