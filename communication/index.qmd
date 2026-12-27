@@ -287,6 +287,10 @@ Our system misses 13.6 with those questions. The error isn't the main reason to 
 :::
 ::::
 
+::: {.notes}
+If somebody asks for alternatives to Feast: Hopsworks and MLRun have open code and a feature store, and the big cloud providers sell their own. The tutorial has the links.
+:::
+
 ## The sales {.opening .part-3}
 
 ::: {.promise}
