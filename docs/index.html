@@ -7,7 +7,8 @@
 <script src="site_libs/quarto-html/tippy.umd.min.js"></script>
 <link href="site_libs/quarto-html/tippy.css" rel="stylesheet">
 <link href="site_libs/quarto-html/light-border.css" rel="stylesheet">
-<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles"><meta charset="utf-8">
+<link href="site_libs/quarto-html/quarto-syntax-highlighting-c93025ad43199b37c97217bfed81a3d5.css" rel="stylesheet" id="quarto-text-highlighting-styles">
+<link href="site_libs/quarto-contrib/time-travel-1.0.0/time_travel.css" rel="stylesheet"><meta charset="utf-8">
   <meta name="generator" content="quarto-1.11.10">
 
   <meta name="author" content="José P. Barrantes and Little Mai">
@@ -103,7 +104,7 @@
     code span.vs { color: #20794d; } /* VerbatimString */
     code span.wa { color: #5e5e5e; font-style: italic; } /* Warning */
   </style>
-  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-50a164256c4cabb4e0ef191aaa614f29.css">
+  <link rel="stylesheet" href="site_libs/revealjs/dist/theme/quarto-ec3016f8e64568ad6f68e3d85116023d.css">
   <link href="site_libs/revealjs/plugin/quarto-line-highlight/line-highlight.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/menu.css" rel="stylesheet">
   <link href="site_libs/revealjs/plugin/reveal-menu/quarto-menu.css" rel="stylesheet">
@@ -1002,6 +1003,25 @@ José P. Barrantes and Little Mai
 <p><code>rows</code> has the questions, and the day of each one is in the column <code>event_timestamp</code>. Feast adds one column per feature.</p>
 <p>In 2025 we did this join in 14 pieces, because the complete one didn’t fit in the RAM. Now it takes around one second.</p>
 </section>
+<section id="move-the-day-of-the-question" class="slide level2 part-6">
+<h2>Move the day of the question</h2>
+<div class="time-travel" data-first-week="2023-12-04" data-bottles="1548,1268,1219,1196,586,462,423,370,486,358,276,615,384,556,533,485,521,306,271,351,229,260,306,356,293,312,410,327,281,265,506,320,297,224,297,180,284,366,424,322,308,232,227,477,595,1241,351,319,1195,1140,568,998,1107,1113,1113,1285,703,507,329,528,454,674,595,383,467,505,383,327,347,205,189,263,325,202,190,268,340,290,299,281,255,280,250,337,113,315,220,167,314,279,401,423,365,473,282,270,970,294,329,243,936,751,753,817,1027,897,916,1826,766,306,330,260,203,536,274,341,301,798,549,484,213,208,456,422,248,203,373,379,201,342,550,455,354,222,273,196,142,215,278,282,301,272,227,273,445,475,389,523,652,874,553,255,629,780,1085,581">
+<p>Here you would see a chart that you can move, and it needs JavaScript. If you ask on Monday, December 22, 2025, the last week has 916 bottles. With the wrong date it has 1,826, the ones of a Christmas week that has just started.</p>
+</div>
+<aside class="notes">
+<p>Move the day slowly until it passes Christmas. The values only change on Mondays. Then go back to December 22, turn on the wrong date, and ask the room where those 1,826 bottles come from.</p>
+<style type="text/css">
+        span.MJX_Assistive_MathML {
+          position:absolute!important;
+          clip: rect(1px, 1px, 1px, 1px);
+          padding: 1px 0 0 0!important;
+          border: 0!important;
+          height: 1px!important;
+          width: 1px!important;
+          overflow: hidden!important;
+          display:block!important;
+      }</style></aside>
+</section>
 <section id="one-wrong-date" class="slide level2 part-6">
 <h2>One wrong date</h2>
 <p><img data-src="img/diagrams/leak-light.svg" class="diagram light-content" alt="Bottles missed for each 100 in the first week. With the wrong date, the notebook shows 1.4, and on a real Monday the same model misses 18.6. With the right date it misses 13.6. A spreadsheet, with our first guess, misses 16.3."><img data-src="img/diagrams/leak-dark.svg" class="diagram dark-content" alt="Bottles missed for each 100 in the first week. With the wrong date, the notebook shows 1.4, and on a real Monday the same model misses 18.6. With the right date it misses 13.6. A spreadsheet, with our first guess, misses 16.3."></p>
@@ -1812,4 +1832,5 @@ José P. Barrantes and Little Mai
       </script>
     
 
+<script src="site_libs/quarto-contrib/time-travel-1.0.0/time_travel.js"></script>
 </body></html>

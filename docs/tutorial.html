@@ -86,6 +86,7 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <link href="site_libs/bootstrap/bootstrap-0650f4520735c7875ed132a630d9f04c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme" id="quarto-bootstrap" data-mode="light">
 <link href="site_libs/bootstrap/bootstrap-dark-dc01289051d593ed375034dd6e3cf102.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme quarto-color-alternate" id="quarto-bootstrap" data-mode="dark">
 <link href="site_libs/bootstrap/bootstrap-0650f4520735c7875ed132a630d9f04c.min.css" rel="stylesheet" append-hash="true" class="quarto-color-scheme-extra" id="quarto-bootstrap" data-mode="light">
+<link href="site_libs/quarto-contrib/time-travel-1.0.0/time_travel.css" rel="stylesheet">
 <script id="quarto-search-options" type="application/json">{
   "language": {
     "search-no-results-text": "No results",
@@ -1443,7 +1444,12 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 <p>In 2025 we did this join in 14 pieces, one per year, because the complete one didn’t fit in the RAM. Now it’s a single call, and it takes around one second.</p>
 <section id="one-wrong-date" class="level3">
 <h3 class="anchored" data-anchor-id="one-wrong-date">One wrong date</h3>
-<p>In our first version, the <code>event_timestamp</code> of a week was its first day. It was only one week of difference. We repeated that mistake on purpose, to measure what it costs:</p>
+<p>In our first version, the <code>event_timestamp</code> of a week was its first day. It was only one week of difference. See it with your own eyes: move the day of the question, and then turn on the wrong date.</p>
+<div class="time-travel" data-first-week="2023-12-04" data-bottles="1548,1268,1219,1196,586,462,423,370,486,358,276,615,384,556,533,485,521,306,271,351,229,260,306,356,293,312,410,327,281,265,506,320,297,224,297,180,284,366,424,322,308,232,227,477,595,1241,351,319,1195,1140,568,998,1107,1113,1113,1285,703,507,329,528,454,674,595,383,467,505,383,327,347,205,189,263,325,202,190,268,340,290,299,281,255,280,250,337,113,315,220,167,314,279,401,423,365,473,282,270,970,294,329,243,936,751,753,817,1027,897,916,1826,766,306,330,260,203,536,274,341,301,798,549,484,213,208,456,422,248,203,373,379,201,342,550,455,354,222,273,196,142,215,278,282,301,272,227,273,445,475,389,523,652,874,553,255,629,780,1085,581">
+<p>Here you would see a chart that you can move, and it needs JavaScript. If you ask on Monday, December 22, 2025, the last week has 916 bottles. With the wrong date it has 1,826, the ones of a Christmas week that has just started.</p>
+</div>
+<p>On Monday, December 22, the last complete week has 916 bottles. With the wrong date, the store answers 1,826, the sales of a Christmas week that has just started. Nobody could know that number on Monday, and the model would study with it.</p>
+<p>We repeated that mistake on purpose with the whole training, to measure what it costs:</p>
 <div class="light-content">
 <div class="quarto-figure quarto-figure-center">
 <figure class="figure">
@@ -2582,4 +2588,5 @@ pre > code.sourceCode > span > a:first-child::before { text-decoration: underlin
 
 
 
+<script src="site_libs/quarto-contrib/time-travel-1.0.0/time_travel.js"></script>
 </body></html>
