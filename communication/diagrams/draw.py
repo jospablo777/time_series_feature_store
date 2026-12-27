@@ -10,12 +10,14 @@ the command again. With the names of some diagrams at the end, it draws only tho
 - concepts.py has the ideas: features, windows, point-in-time joins...
 - system.py has our system: the pipelines, the two stores, the worker...
 - charts.py has the numbers, and it takes them from chart_data/.
+- slides.py has the drawings that only the presentation needs.
 """
 import sys
 from pathlib import Path
 
 import charts  # noqa: F401. When we import them, their diagrams enter the list
 import concepts  # noqa: F401
+import slides  # noqa: F401
 import system  # noqa: F401
 from canvas import DIAGRAMS, Canvas
 

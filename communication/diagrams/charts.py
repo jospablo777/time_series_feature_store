@@ -90,7 +90,7 @@ def season(c):
     rows = read("season")
     panels = [
         ("Cream", "Cream liqueurs almost double before Christmas"), ("Gin", "Gin is for the summer"),
-        ("Tequila", "Tequila celebrates Cinco de Mayo"), ("Whisky", "Whisky waits for the cold"),
+        ("Tequila", "Tequila has its best week around Cinco de Mayo"), ("Whisky", "Whisky sells more in December"),
     ]
     for place, (kind, title) in enumerate(panels):
         left, top = 60 + place % 2 * 478, 56 + place // 2 * 236
@@ -266,7 +266,7 @@ def sizes(c):
 
 @diagram(
     "leak", 960, 384, "One wrong date",
-    "Bottles missed for each 100 in the first week. With the wrong date, the notebook promises 1.4, and "
+    "Bottles missed for each 100 in the first week. With the wrong date, the notebook shows 1.4, and "
     "on a real Monday the same model misses 18.6. With the right date it misses 13.6. A spreadsheet, "
     "with our first guess, misses 16.3.",
 )
@@ -322,3 +322,102 @@ def before_after(c):
                 width = max(170 * value / top, 4)
                 c.box(left + 20, y + 16 + number * 46, width, 24, color, radius=4)
                 c.text(left + 30 + width, y + 35 + number * 46, f"{value:.{1 if value < 10 else digits}f} {unit}", 18, 700, align="start")
+
+
+@diagram(
+    "code", 960, 470, "The model is the smallest box",
+    "The 2,020 lines of code of our project as boxes, and the area of each box is its number of lines. "
+    "Bringing and cleaning the sales, 428. Calculating the features, 209. Describing them in Feast, "
+    "144. Filling and comparing the stores, 122. Tests, 308. Questions, exam and release, 172. "
+    "Predicting and checking, 160. Settings and schedules, 451. The model, 26.",
+)
+def code(c):
+    lines = {row["part"]: row["lines"] for row in read("code")}
+    total = sum(lines.values())
+    top, height, gap = 8, 408, 7
+    scale = 944 * height / total  # the area of one line
+
+    def box(x, y, width, tall, part, color, title, icon):
+        c.box(x, y, width - gap, tall - gap, color, radius=10)
+        ink = "ink" if color.endswith("soft") or color in ("card", "node") else "on color"
+        # The box of the training has the one of the model in this corner, so its icon goes below
+        icon_y = y + tall - gap - 32 if part == "training" else y + 32
+        c.icon(icon, x + width - gap - 32, icon_y, 32, ink, line=1.6)
+        c.text(x + 16, y + 40, f"{lines[part]:.0f}", 27, 700, ink, "start")
+        for row, line in enumerate(title):
+            c.text(x + 16, y + 63 + row * 20, line, 15, 600, ink, "start")
+
+    # Each column is as wide as the lines that it has, and each box as tall as its share of the column
+    columns = [
+        [("sales", "coral", ["Bringing and", "cleaning the sales"], "cloud-down")],
+        [("features", "blue", ["Calculating", "the features"], "transform"),
+         ("definitions", "lime", ["Describing them", "in Feast"], "books"),
+         ("stores", "lime", ["Filling and comparing", "the stores"], "bolt")],
+        [("tests", "card", ["Tests"], "test-pipe"),
+         ("training", "lavender", ["Questions, exam,", "and release"], "school")],
+        [("settings", "node", ["Settings", "and schedules"], "settings"),
+         ("prediction", "yellow", ["Predicting", "and checking"], "chart-line")],
+    ]
+    x = 8
+    for column in columns:
+        # The box of the model is inside of the training
+        parts = {part: lines[part] + (lines["model"] if part == "training" else 0) for part, *_ in column}
+        width, y = sum(parts.values()) * scale / height, top
+        for part, color, title, icon in column:
+            tall = parts[part] * scale / width
+            box(x, y, width, tall, part, color, title, icon)
+            if part == "training":
+                side = (lines["model"] * scale) ** 0.5
+                corner = x + width - gap - side, y
+                c.box(corner[0] - gap, corner[1] - gap, side + gap * 2, side + gap, "page", radius=0)
+                c.box(*corner, side, side - gap, "ink", radius=8)
+                c.text(corner[0] + side / 2, corner[1] + 33, f"{lines['model']:.0f}", 24, 700, "page")
+                c.text(corner[0] + side / 2, corner[1] + 52, "Model", 14.5, 600, "page")
+            y += tall
+        x += width
+    c.text(480, 452, f"The {total:,.0f} lines of code of our project. The area of each box is its number of lines", 15.5, 500, "soft")
+
+
+def mix(first, second, share):
+    """
+    A color between two others. With a share of 0 it is the first one, and with 1 the second one.
+    """
+    pairs = zip(*[[int(color[place:place + 2], 16) for place in (1, 3, 5)] for color in (first, second)])
+    return "#" + "".join(f"{round(a + (b - a) * share):02X}" for a, b in pairs)
+
+
+@diagram(
+    "liquor-seasons", 960, 480, "The best months of each liquor",
+    "A table with nine types of liquor and the twelve months, from 2022 to 2025. The color says how much "
+    "Iowa buys on a normal day of that month, compared with the average month. Cream liqueurs go from "
+    "0.68 in June and July to 1.72 in December, and they already sell 1.52 in October. Mezcal has its "
+    "best month in May, with 1.29. Gin sells 1.20 in August, and tequila 1.15 in April. Whisky moves "
+    "between 0.87 and 1.10.",
+)
+def liquor_seasons(c):
+    rows = [row for row in read("liquor_seasons") if row["liquor_type"] != "Other"]
+    rows.sort(key=lambda row: -max(value for key, value in row.items() if key != "liquor_type"))
+    neutral, high, low = c.color("card"), c.color("series coral"), c.color("series blue")
+    left, top, wide, tall = 122, 40, 69, 41
+    for month, name in enumerate(MONTHS):
+        c.text(left + (month + 0.5) * wide - 2, 26, name, 15.5, 600, "soft")
+    for place, row in enumerate(rows):
+        y = top + place * tall
+        c.text(left - 14, y + 26, row["liquor_type"], 16.5, 650, align="end")
+        for month in range(12):
+            value = row[str(month + 1)]
+            # The strongest color is 1.6 for the good months and 0.6 for the bad ones
+            share = min(abs(value - 1) / (0.6 if value > 1 else 0.4), 1)
+            c.box(left + month * wide, y, wide - 4, tall - 4, mix(neutral, high if value > 1 else low, share), radius=6)
+            # We write only what stands out. The rest is close to 1
+            if value >= 1.15 or value <= 0.8:
+                strong = share > 0.55
+                ink = ("#FFFFFF" if not c.dark else "#111A24") if strong else "ink"
+                c.text(left + (month + 0.5) * wide - 2, y + 25, f"{value:.2f}", 15.5, 700, ink)
+    y = top + len(rows) * tall + 30
+    steps = 24
+    for step in range(steps):
+        value = -1 + 2 * step / (steps - 1)
+        c.box(330 + step * 12.5, y - 11, 13, 14, mix(neutral, high if value > 0 else low, abs(value)), radius=0)
+    c.text(316, y + 1, "0.6, a quiet month", 15, 500, "soft", "end")
+    c.text(644, y + 1, "1.6 times the average month", 15, 500, "soft", "start")

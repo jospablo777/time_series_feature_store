@@ -1,5 +1,5 @@
 """
-Our system: the four pipelines, the feature store between them, and what keeps it honest.
+Our system: the four pipelines, the feature store between them, and the checks.
 """
 from canvas import diagram
 
@@ -22,10 +22,17 @@ def number(c, x, y, text, color="ink", ink="page"):
     "prediction, reads the online store: 5 seconds and 0.7 GB. The result is a forecast of 8 weeks "
     "for 333 series, and Purchasing decides what to buy.",
 )
-def system(c):
+def system(c, focus=None):
+    """
+    The slides use the focus to say where we are. The parts that aren't in the focus fade out.
+    """
+    def out_of(*parts):
+        return c.faded(focus is not None and focus not in parts)
+
     c.box(182, 12, 836, 666, "panel", radius=20)
-    c.mageml(228, 50, 32)
-    c.text(260, 57, "MageML runs the four pipelines", 23, 650, "on panel", "start")
+    with out_of():
+        c.mageml(228, 50, 32)
+        c.text(260, 57, "MageML runs the four pipelines", 23, 650, "on panel", "start")
 
     def pipeline(x, y, color, position, name, logos, lines):
         c.box(x, y, 236, 196, color, radius=14)
@@ -36,60 +43,66 @@ def system(c):
         for row, line in enumerate(lines):
             c.text(x + 20, y + 150 + row * 27, line, 19, 600 if row == 0 else 500, "on color", "start")
 
-    pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "20 s, 1.4 GB of RAM"])
-    pipeline(206, 382, "blue", "2", "Features", ["duckdb", "polars"], ["23 features", "7 s, 1.1 GB of RAM"])
-    c.arrow((324, 290), (324, 376), color="on panel arrow", line=3.5)
-    c.logo("apacheparquet", 353, 333, 32, "on panel")
-    c.text(379, 339, "Parquet", 18, 600, "on panel", "start")
+    with out_of("sales"):
+        c.box(12, 111, 140, 150, "node", radius=14)
+        c.icon("cloud-down", 82, 159, 58, line=1.5)
+        c.lines(82, 223, ["Iowa", "Data Hub"], 20, 1.15, weight=650)
+        c.arrow((157, 186), (200, 186), line=3.5)
+        pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "20 s, 1.4 GB of RAM"])
+    with out_of("sales", "features"):
+        c.arrow((324, 290), (324, 376), color="on panel arrow", line=3.5)
+        c.logo("apacheparquet", 353, 333, 32, "on panel")
+        c.text(379, 339, "Parquet", 18, 600, "on panel", "start")
+    with out_of("features"):
+        pipeline(206, 382, "blue", "2", "Features", ["duckdb", "polars"], ["23 features", "7 s, 1.1 GB of RAM"])
+        c.arrow((446, 500), (483, 500), color="on panel arrow", line=3.5)
 
-    c.box(489, 88, 222, 490, "lime", radius=16)
-    c.logo("feast", 533, 130, 46, "#0B4FA8")
-    c.text(565, 139, "Feast", 27, 700, "on color", "start")
-    parts = [
-        (172, "history", "Offline store", "every Monday since 2012"),
-        (306, "books", "Catalog", "what each one means"),
-        (440, "bolt", "Online store", "the values of today"),
-    ]
-    for y, icon, name, note in parts:
-        c.box(503, y, 194, 122, "white", radius=12)
-        c.icon(icon, 600, y + 34, 38, line=1.7)
-        c.text(600, y + 78, name, 21, 650)
-        c.text(600, y + 103, note, 15, 500, "soft")
-    c.arrow((446, 500), (483, 500), color="on panel arrow", line=3.5)
+    with out_of("store"):
+        c.box(489, 88, 222, 490, "lime", radius=16)
+        c.logo("feast", 533, 130, 46, "#0B4FA8")
+        c.text(565, 139, "Feast", 27, 700, "on color", "start")
+        parts = [
+            (172, "history", "Offline store", "every Monday since 2012"),
+            (306, "books", "Catalog", "what each one means"),
+            (440, "bolt", "Online store", "the values of today"),
+        ]
+        for y, icon, name, note in parts:
+            c.box(503, y, 194, 122, "white", radius=12)
+            c.icon(icon, 600, y + 34, 38, line=1.7)
+            c.text(600, y + 78, name, 21, 650)
+            c.text(600, y + 103, note, 15, 500, "soft")
 
-    pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "20 s, 1.6 GB of RAM"])
-    pipeline(758, 382, "yellow", "4", "Prediction", ["python", "polars"], ["2,664 forecasts", "5 s, 0.7 GB of RAM"])
-    c.arrow((715, 206), (752, 206), color="on panel arrow", line=3.5)
-    c.arrow((715, 500), (752, 500), color="on panel arrow", line=3.5)
-    c.arrow((876, 290), (876, 376), color="on panel arrow", line=3.5)
-    c.icon("trophy", 906, 333, 32, "on panel", line=1.7)
-    c.text(931, 339, "model", 18, 600, "on panel", "start")
+    with out_of("training"):
+        c.arrow((715, 206), (752, 206), color="on panel arrow", line=3.5)
+        pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "20 s, 1.6 GB of RAM"])
+    with out_of("training", "prediction"):
+        c.arrow((876, 290), (876, 376), color="on panel arrow", line=3.5)
+        c.icon("trophy", 906, 333, 32, "on panel", line=1.7)
+        c.text(931, 339, "model", 18, 600, "on panel", "start")
+    with out_of("prediction"):
+        c.arrow((715, 500), (752, 500), color="on panel arrow", line=3.5)
+        pipeline(758, 382, "yellow", "4", "Prediction", ["python", "polars"], ["2,664 forecasts", "5 s, 0.7 GB of RAM"])
+        c.arrow((998, 480), (1040, 480), line=3.5)
+        c.box(1048, 396, 140, 168, "yellow soft", radius=14)
+        c.icon("chart-line", 1118, 440, 58, line=1.6)
+        c.lines(1118, 512, ["333 series,", "8 weeks", "ahead"], 18.5, 1.25, weight=600)
+        c.arrow((1118, 388), (1118, 270), line=3.5)
+        c.box(1048, 111, 140, 150, "node", radius=14)
+        c.icon("basket", 1118, 157, 56, line=1.6)
+        c.lines(1118, 223, ["Purchasing", "decides"], 19, 1.2, weight=650)
 
-    for x, icon, line in [(206, "test-pipe", "67 tests. If one fails, the rest waits"),
-                          (610, "calendar-time", "Every morning it looks for new sales")]:
-        c.icon(icon, x + 16, 633, 30, "on panel", line=1.7)
-        c.text(x + 42, 640, line, 19, 500, "on panel", "start")
-
-    # What comes in and what goes out
-    c.box(12, 111, 140, 150, "node", radius=14)
-    c.icon("cloud-down", 82, 159, 58, line=1.5)
-    c.lines(82, 223, ["Iowa", "Data Hub"], 20, 1.15, weight=650)
-    c.arrow((157, 186), (200, 186), line=3.5)
-    c.arrow((998, 480), (1040, 480), line=3.5)
-    c.box(1048, 396, 140, 168, "yellow soft", radius=14)
-    c.icon("chart-line", 1118, 440, 58, line=1.6)
-    c.lines(1118, 512, ["333 series,", "8 weeks", "ahead"], 18.5, 1.25, weight=600)
-    c.arrow((1118, 388), (1118, 270), line=3.5)
-    c.box(1048, 111, 140, 150, "node", radius=14)
-    c.icon("basket", 1118, 157, 56, line=1.6)
-    c.lines(1118, 223, ["Purchasing", "decides"], 19, 1.2, weight=650)
+    with out_of():
+        for x, icon, line in [(206, "test-pipe", "67 tests. If one fails, the rest waits"),
+                              (610, "calendar-time", "Every morning it looks for new sales")]:
+            c.icon(icon, x + 16, 633, 30, "on panel", line=1.7)
+            c.text(x + 42, 640, line, 19, 500, "on panel", "start")
 
 
 @diagram(
     "two-questions", 960, 440, "Two questions, two stores",
     "Training asks about the past: what did we know about Fareway on December 22, 2025? The offline "
-    "store keeps a photo per Monday and answers 652.7 bottles per week, in 51 milliseconds. "
-    "Prediction asks about today, and the online store only keeps the last photo: 578.0, in 1.3 "
+    "store keeps the values of each Monday and answers 652.7 bottles per week, in 51 milliseconds. "
+    "Prediction asks about today, and the online store only keeps the last value: 578.0, in 1.3 "
     "milliseconds.",
 )
 def two_questions(c):
@@ -107,10 +120,10 @@ def two_questions(c):
     panel(
         10, "lavender", "Training asks about the past",
         ["What did we know about Fareway", "on December 22, 2025?"],
-        "Offline store", "a photo of each Monday, in Parquet", "51 ms",
+        "Offline store", "the value of each Monday, in Parquet", "51 ms",
     )
-    photos = [("Dec 8", ""), ("Dec 15", ""), ("Dec 22", "652.7"), ("Dec 29", ""), ("Jan 5", "")]
-    for place, (day, value) in enumerate(photos):
+    mondays = [("Dec 8", ""), ("Dec 15", ""), ("Dec 22", "652.7"), ("Dec 29", ""), ("Jan 5", "")]
+    for place, (day, value) in enumerate(mondays):
         x = 34 + place * 84
         asked = value != ""
         c.box(x, 158 if asked else 178, 78, 172 if asked else 132, "lavender" if asked else "node", radius=12)
@@ -126,7 +139,7 @@ def two_questions(c):
     panel(
         488, "yellow", "Prediction asks about today",
         ["What do we know about", "Fareway today?"],
-        "Online store", "only the last photo, in SQLite", "1.3 ms",
+        "Online store", "only the last value, in SQLite", "1.3 ms",
     )
     c.box(594, 158, 250, 172, "yellow", radius=14)
     c.icon("bolt", 640, 244, 58, "on color", line=1.6)
@@ -356,7 +369,7 @@ def release(c):
 
 
 @diagram(
-    "fingerprint", 960, 470, "The model remembers how its features were calculated",
+    "fingerprint", 960, 470, "We save how the features of a model were calculated",
     "When we train, we take a fingerprint of the 13 features and save it with the model. Before we "
     "predict, we take it again and compare. If they are the same, the prediction continues. In our "
     "test we changed a 2 for an 8 in the formula of first_guess, and the prediction stopped with "
@@ -382,8 +395,8 @@ def fingerprint(c):
 
     formula(30, "2", "lime")
     formula(508, "8", "coral")
-    for x, code, color, note in [(30, "090f426e", "lime", "it goes with the model to MLflow"),
-                                 (508, "22475809", "coral", "from today's definitions")]:
+    for x, code, color, note in [(30, "f64785bb", "lime", "it goes with the model to MLflow"),
+                                 (508, "5e122a42", "coral", "from today's definitions")]:
         c.icon("fingerprint", x + 40, 206, 62, line=1.4)
         c.pill(x + 90, 192, code, color, 17, "on color", "start", family="code")
         c.text(x + 92, 230, note, 15.5, 500, "soft", "start")
@@ -539,7 +552,7 @@ def mageml_feast(c):
     c.box(498, 10, 452, 60, "blue soft", radius=14)
     c.logo("feast", 534, 40, 34, "feast")
     c.text(564, 36, "Feast", 20, 700, align="start")
-    c.text(564, 57, "remembers, joins by date, answers", 15, 500, "soft", "start")
+    c.text(564, 57, "keeps values, joins by date, answers", 15, 500, "soft", "start")
 
     steps = [
         ("m", "transform", "Calculates the features", "35.5 million sales become three small tables"),
@@ -572,15 +585,15 @@ def mageml_feast(c):
     "opportunities", 960, 610, "Where this system can grow",
     "In the center, what we have today: a forecast each month, 8 weeks ahead. Around it, six ideas. "
     "Answers for an app, with feast serve: 4.2 milliseconds per customer. Sales that arrive every "
-    "minute, with a stream and push: 3.8 milliseconds. One map from the raw data to the model, with "
-    "OpenLineage. A watch over each feature, with feast monitor: 0.6 seconds. Corrections of old "
+    "minute, with a stream and push: 3.8 milliseconds. One map for both tools, with OpenLineage: the "
+    "blocks, the views and the service. A watch over each feature, with feast monitor: 0.6 seconds. Corrections of old "
     "data, with a second date. Bigger stores, changing one file.",
 )
 def opportunities(c):
     ideas = [
         (10, 10, "coral", "device-laptop", "Answers for an app", "4.2 ms", ["feast serve gives the features to", "an application, one by one"]),
         (330, 10, "blue", "broadcast", "Sales every minute", "3.8 ms", ["a stream of MageML pushes each", "sale to the online store"]),
-        (650, 10, "lavender", "map-2", "One map of everything", "1 page", ["from the raw file to the model,", "with OpenLineage"]),
+        (650, 10, "lavender", "map-2", "One map for both tools", "1 page", ["the blocks, the views and the", "service, with OpenLineage"]),
         (10, 416, "yellow", "gauge", "A watch on each feature", "0.6 s", ["feast monitor counts how the", "values are distributed"]),
         (330, 416, "lime", "history", "Corrections of old data", "2 dates", ["when it happened, and when", "we wrote it"]),
         (650, 416, "coral", "database", "Bigger stores", "1 file", ["feature_store.yaml changes, and", "the definitions stay"]),
@@ -602,3 +615,66 @@ def opportunities(c):
         center = x + 150
         near = min(max(center, 300), 660)
         c.arrow((near, 222 if above else 388), (near, edge + 6 if above else edge - 6), line=2.5, dash="2 8")
+
+
+@diagram(
+    "definitions", 960, 520, "What we define in Feast, and how it fits together",
+    "Three Parquet files are the sources. Each one goes to a feature view: sales_history, with 7 "
+    "features of a brand and a liquor; last_year_sales, with 3 features of a brand, a liquor and a "
+    "week; and weekly_calendar, with 6 features of a week. The view first_guess has no file: it takes "
+    "the first two and calculates 7 features when somebody asks. The service weekly_sales_v1 has 13 "
+    "features: the 7 of first_guess, 2 of sales_history and 4 of weekly_calendar. Our model asks for "
+    "that service when it learns and when it predicts.",
+)
+def definitions(c):
+    titles = [
+        (10, "Sources", "where the values are"), (226, "Feature views", "what they are about"),
+        (508, "On demand", "when somebody asks"), (736, "Feature service", "the list of a model"),
+    ]
+    for x, title, note in titles:
+        c.text(x, 28, title, 19, 650, align="start")
+        c.text(x, 50, note, 15, 500, "soft", "start")
+
+    entity = {"brand": "building-store", "liquor": "bottle", "week": "calendar-event"}
+    views = [
+        (72, "sales_history", "7 features", ["brand", "liquor"]),
+        (212, "last_year_sales", "3 features", ["brand", "liquor", "week"]),
+        (352, "weekly_calendar", "6 features", ["week"]),
+    ]
+    for y, name, features, who in views:
+        c.box(10, y + 22, 168, 76, "coral soft", radius=12)
+        c.logo("apacheparquet", 94, y + 46, 28)
+        c.text(94, y + 84, name, 14.5, 600, family="code")
+        c.arrow((182, y + 60), (218, y + 60))
+        c.box(226, y, 234, 120, "blue soft", radius=14)
+        c.text(240, y + 32, name, 16, 700, align="start", family="code")
+        c.text(240, y + 56, features, 15, 500, "soft", "start")
+        x = 238
+        for one in who:
+            width = c.measure(one, 13, 600) + 31
+            c.box(x, y + 74, width, 28, "coral", radius=14)
+            c.icon(entity[one], x + 14, y + 88, 17, "on color", line=1.9)
+            c.text(x + 24, y + 92.5, one, 13, 600, "on color", "start")
+            x += width + 4
+
+    c.box(508, 172, 184, 130, "lime", radius=14)
+    c.text(524, 206, "first_guess", 16, 700, "on color", "start", "code")
+    c.text(524, 230, "7 features", 15, 500, "on color", "start")
+    c.lines(600, 266, ["the guess, the season,", "and five comparisons"], 14.5, 1.35, color="on color")
+    c.arrow((464, 172), (484, 172), (484, 214), (502, 214))
+    c.arrow((464, 292), (484, 292), (484, 260), (502, 260))
+
+    c.box(736, 72, 214, 400, "yellow", radius=14)
+    c.icon("list-check", 766, 99, 28, "on color", line=1.8)
+    c.text(786, 105, "weekly_sales_v1", 15.5, 700, "on color", "start", "code")
+    for y, number_of, name in [(147, "2", "sales_history"), (240, "7", "first_guess"), (412, "4", "weekly_calendar")]:
+        c.circle(766, y - 3, 15, "on color")
+        c.text(766, y + 3, number_of, 16, 700, "yellow")
+        c.text(790, y + 2, name, 14.5, 600, "on color", "start", "code")
+    c.box(752, 278, 182, 96, "white", radius=12)
+    c.text(843, 320, "13 features", 21, 700)
+    c.text(843, 348, "to train and to predict", 14.5, 500, "soft")
+    c.arrow((464, 144), (728, 144))
+    c.arrow((696, 237), (728, 237))
+    c.arrow((464, 409), (728, 409))
+    c.text(480, 508, "The entities say who: a brand, a type of liquor, and the week that we want to forecast", 15.5, 500, "soft")

@@ -5,18 +5,23 @@ Takes from our pipelines the numbers that the charts of the tutorial show.
     uv run python ../communication/diagrams/get_numbers.py
 
 The numbers go to small CSV files, and draw.py reads them. That way you can draw the charts again
-without the 35 million rows. Run the four pipelines before this script.
+without the 35 million rows. Run the four pipelines and liquor_seasons before this script.
 """
+import ast
+import io
+import tokenize
 from datetime import timedelta
 from pathlib import Path
 from statistics import median
 
 import holidays
 import polars as pl
+import yaml
 from mage_ai.data_preparation.variable_manager import get_variable
 
 OUTPUT = Path(__file__).parent / "chart_data"
-DATA = Path(__file__).parents[2] / "data"
+PROJECT = Path(__file__).parents[2]
+DATA = PROJECT / "data"
 SALES = DATA / "iowa_liquor_sales"
 CUSTOMER = {"store_brand": "Fareway", "liquor_type": "Cream"}
 
@@ -144,6 +149,90 @@ def example():
     )
 
 
+def liquor_seasons():
+    """
+    The result of our small example: a row per liquor, and a column per month.
+    """
+    return pl.read_csv(DATA / "liquor_seasons.csv")
+
+
+def python_lines(path):
+    """
+    The lines of a Python file that have code, by function. We don't count the comments, the
+    docstrings or the empty lines. What isn't in a function goes under None.
+    """
+    text = path.read_text()
+    nothing = {tokenize.COMMENT, tokenize.NL, tokenize.NEWLINE, tokenize.INDENT, tokenize.DEDENT, tokenize.ENDMARKER}
+    lines = set()
+    for token in tokenize.generate_tokens(io.StringIO(text).readline):
+        if token.type not in nothing:
+            lines.update(range(token.start[0], token.end[0] + 1))
+    tree = ast.parse(text)
+    for node in ast.walk(tree):
+        if isinstance(node, (ast.Module, ast.FunctionDef)) and ast.get_docstring(node) is not None:
+            lines -= set(range(node.body[0].lineno, node.body[0].end_lineno + 1))
+
+    result = {}
+    for node in tree.body:
+        if isinstance(node, ast.FunctionDef):
+            decorators = [getattr(decorator, "id", "") for decorator in node.decorator_list]
+            first = min([node.lineno, *(decorator.lineno for decorator in node.decorator_list)])
+            own = {line for line in lines if first <= line <= node.end_lineno}
+            result["test " + node.name if "test" in decorators else node.name] = len(own)
+            lines -= own
+    return {**result, None: len(lines)}
+
+
+def other_lines(path):
+    """
+    The lines of a SQL or a YAML file, without comments and empty lines.
+    """
+    lines = [line.strip() for line in path.read_text().splitlines()]
+    return sum(1 for line in lines if line and not line.startswith(("--", "#")))
+
+
+def code():
+    """
+    How many lines of code each part of the project has.
+    """
+    mage = PROJECT / "data_movement_and_transformation"
+    folders = {"data_loader": "data_loaders", "transformer": "transformers", "data_exporter": "data_exporters", "custom": "custom"}
+    parts = {
+        "socrata_iowa_liquor_pipeline": "sales", "fill_feature_store": "features",
+        "train_weekly_sales": "training", "predict_weekly_sales": "prediction",
+    }
+    filling = ["apply_feature_definitions", "materialize_features", "get_weeks_to_forecast", "compare_stores"]
+    lines = dict.fromkeys(["sales", "features", "definitions", "stores", "tests", "training", "model", "prediction", "settings"], 0)
+
+    counted = set()
+    for pipeline, part in parts.items():
+        settings = mage / "pipelines" / pipeline / "metadata.yaml"
+        lines["settings"] += other_lines(settings) + other_lines(settings.with_name("triggers.yaml"))
+        for block in yaml.safe_load(settings.read_text())["blocks"]:
+            name = block["uuid"]
+            # Two pipelines share get_weeks_to_forecast, and its file is only one
+            if name in counted:
+                continue
+            counted.add(name)
+            place = "stores" if name in filling else part
+            path = mage / folders[block["type"]] / name
+            if block["language"] == "sql":
+                lines[place] += other_lines(path.with_suffix(".sql"))
+                continue
+            for function, number in python_lines(path.with_suffix(".py")).items():
+                lines["tests" if (function or "").startswith("test ") else place] += number
+
+    for name in ["entities", "data_sources", "feature_views", "feature_services"]:
+        lines["definitions"] += sum(python_lines(PROJECT / "feature_store" / f"{name}.py").values())
+    model = python_lines(mage / "utils" / "forecaster.py")
+    lines["training"] += model.pop("wape")
+    lines["model"] = sum(model.values())
+    lines["settings"] += sum(python_lines(mage / "utils" / "progress.py").values())
+    for path in ["releases/weekly_sales.yaml", "datasets.yaml", "metadata.yaml", "io_config.yaml", "../feature_store/feature_store.yaml"]:
+        lines["settings"] += other_lines(mage / path)
+    return pl.DataFrame({"part": list(lines), "lines": list(lines.values())})
+
+
 if __name__ == "__main__":
     OUTPUT.mkdir(exist_ok=True)
     answers = exam()
@@ -153,3 +242,5 @@ if __name__ == "__main__":
     save("exam", year_of_exam(answers))
     save("sizes", sizes(answers))
     save("example", example())
+    save("liquor_seasons", liquor_seasons())
+    save("code", code())

@@ -62,10 +62,14 @@ end
 
 -- The article has more than 60 images, and the browser downloads each one when the reader gets close
 -- to it. We write the width and the height too, so the browser leaves the space ready and the links
--- of the page go to the right place. The first image goes with loading="eager" in the article.
+-- of the page go to the right place. The first image goes with loading="eager" in the article. The
+-- slides don't need this, because Reveal.js already loads the images of the next slides.
 local function lazy(image)
+  if image.attributes["loading"] or quarto.doc.is_format("revealjs") then
+    return nil
+  end
   local file = io.open(image.src, "rb")
-  if image.attributes["loading"] or not file then
+  if not file then
     return nil
   end
   local size = pandoc.image.size(file:read("a"))

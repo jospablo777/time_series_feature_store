@@ -33,12 +33,12 @@ def feature(c):
     c.box(430, 10, 520, 380, "blue soft", radius=16)
     c.icon("building-store", 470, 44, 40, "ink", line=1.6)
     c.text(502, 50, "Fareway and its cream liqueurs", 22, 650, align="start")
-    photos = [
+    moments = [
         ("December 22, 2025", ["653", "$21.56", "13 of 13"], "node"),
         ("November 30, 2026", ["578", "$21.12", "13 of 13"], "yellow"),
     ]
     names = ["bottles per week", "price per bottle", "weeks with orders"]
-    for number, (day, values, color) in enumerate(photos):
+    for number, (day, values, color) in enumerate(moments):
         x = 444 + number * 251
         c.box(x, 82, 241, 212, "white", radius=12)
         c.box(x, 82, 241, 40, color, radius=12)
@@ -278,21 +278,21 @@ def first_guess(c):
 
 @diagram(
     "point-in-time", 960, 500, "The point-in-time join",
-    "A line of time with six Mondays, from October 26 to November 30, 2026. Each Monday has a photo "
-    "with the average of 13 weeks that we knew that day: 426.5, 424.7, 451.4, 488.2, 550.8 and "
-    "578.0. A question asked on Monday, November 16 gets 488.2, the photo of that day. The two "
-    "photos that came after are locked. A question asked on Wednesday, November 11 gets 451.4, the "
-    "last photo before it.",
+    "A line of time with six Mondays, from October 26 to November 30, 2026. Each Monday has the "
+    "average of 13 weeks that we knew that day: 426.5, 424.7, 451.4, 488.2, 550.8 and "
+    "578.0. A question asked on Monday, November 16 gets 488.2, the value of that day. The two "
+    "values that came after are locked. A question asked on Wednesday, November 11 gets 451.4, the "
+    "last value before it.",
 )
 def point_in_time(c):
-    photos = [("Oct 26", "426.5"), ("Nov 2", "424.7"), ("Nov 9", "451.4"), ("Nov 16", "488.2"),
-              ("Nov 23", "550.8"), ("Nov 30", "578.0")]
+    moments = [("Oct 26", "426.5"), ("Nov 2", "424.7"), ("Nov 9", "451.4"), ("Nov 16", "488.2"),
+               ("Nov 23", "550.8"), ("Nov 30", "578.0")]
     step, left, line = 152, 92, 214
     c.text(14, 34, "bottles_avg_13w of Fareway, cream liqueurs, in 2026", 17, 700, align="start", family="code")
     # What came after the second question
     c.box(left + 3 * step + 72, 56, 960 - (left + 3 * step + 72) - 10, 176, "card", radius=12)
     c.text(left + 4.5 * step - 2, 80, "nobody knew this on November 16", 15.5, 600, "soft")
-    for number, (day, value) in enumerate(photos):
+    for number, (day, value) in enumerate(moments):
         x = left + number * step
         known = number <= 3
         used = number in (2, 3)
@@ -324,13 +324,13 @@ def point_in_time(c):
         c.lines(start + width / 2, 384, lines, 16)
         c.phrase(
             start + width / 2, 414,
-            [("the last photo until that day:  ", dict(color="soft")), (answer, dict(weight=700))], 16, "middle",
+            [("the last value until that day:  ", dict(color="soft")), (answer, dict(weight=700))], 16, "middle",
         )
     c.box(14, 444, 934, 46, "lime soft", radius=12)
     c.logo("feast", 42, 467, 28, "feast")
     c.phrase(
         66, 473,
-        [("Feast looks for that photo ", {}), ("227,032 times", dict(weight=700)),
+        [("Feast looks for that value ", {}), ("227,032 times", dict(weight=700)),
          (", once per question, and takes about one second.", {})], 17,
     )
 

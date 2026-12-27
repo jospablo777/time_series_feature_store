@@ -11,6 +11,7 @@ includes the README on GitHub.
 """
 import html
 import re
+from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
 
@@ -135,6 +136,20 @@ class Canvas:
 
     def add(self, shape):
         self.shapes.append(shape)
+
+    @contextmanager
+    def faded(self, faded=True, opacity=0.2):
+        """
+        What we draw inside of this block is almost transparent, so the rest of the drawing stands out:
+
+        with c.faded():
+            c.text(...)
+        """
+        if faded:
+            self.add(f'<g opacity="{opacity}">')
+        yield
+        if faded:
+            self.add("</g>")
 
     def box(self, x, y, width, height, fill="card", radius=10, stroke=None, dash=None, line=2):
         extra = ""
