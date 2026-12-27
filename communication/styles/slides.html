@@ -1,0 +1,49 @@
+<style>
+  /* The same letters as the drawings */
+  @font-face { font-family: "Work Sans"; src: url("styles/fonts/WorkSans.woff2") format("woff2"); font-weight: 100 900; font-display: swap; }
+  @font-face { font-family: "JetBrains Mono"; src: url("styles/fonts/JetBrainsMono.woff2") format("woff2"); font-weight: 100 800; font-display: swap; }
+  :root.dark .slide-background-content[style*="cover-light"] { background-image: url("img/diagrams/cover-dark.svg") !important; }
+</style>
+<script>
+  // Light or dark. We begin with the preference of your computer, and with the button (or the D key) you
+  // can change it. The tutorial keeps the choice in this same place, so both pages always agree.
+  (() => {
+    const place = "quarto-color-scheme";  // Quarto writes "alternate" here for the dark mode
+    const computer = matchMedia("(prefers-color-scheme: dark)");
+    const page = document.documentElement;
+    const printing = /print-pdf|view=print/.test(location.search);  // On paper, always light
+
+    const paint = () => {
+      const choice = localStorage.getItem(place);
+      const dark = choice ? choice === "alternate" : computer.matches;
+      page.classList.toggle("dark", dark && !printing);
+      document.body?.classList.toggle("quarto-dark", dark && !printing);
+      document.body?.classList.toggle("quarto-light", !dark || printing);
+    };
+    const change = () => {
+      localStorage.setItem(place, page.classList.contains("dark") ? "default" : "alternate");
+      paint();
+    };
+
+    paint();
+    addEventListener("DOMContentLoaded", paint);  // The body didn't exist yet
+    computer.addEventListener("change", paint);
+    addEventListener("storage", paint);
+    addEventListener("load", () => {
+      const button = document.createElement("button");
+      button.id = "mode";
+      button.title = "Light or dark (D)";
+      button.setAttribute("aria-label", "Change between light and dark");
+      const icon = (name, lines) => `<svg class="${name}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${lines}</svg>`;
+      button.innerHTML =
+        icon("sun", '<path d="M8 12a4 4 0 1 0 8 0a4 4 0 1 0 -8 0"/><path d="M3 12h1m8 -9v1m8 8h1m-9 8v1m-6.4 -15.4l.7 .7m12.1 -.7l-.7 .7m0 11.4l.7 .7m-12.1 -.7l-.7 .7"/>') +
+        icon("moon", '<path d="M12 3c.132 0 .263 0 .393 0a7.5 7.5 0 0 0 7.92 12.446a9 9 0 1 1 -8.313 -12.454z"/>');
+      button.addEventListener("click", change);
+      document.body.append(button);
+      Reveal.addKeyBinding({ keyCode: 68, key: "D", description: "Light or dark" }, change);
+      // In a vertical phone, Reveal.js puts one slide below the other. By default each one fills the
+      // whole screen, with a lot of empty space. The option of Quarto only works if everybody scrolls.
+      Reveal.configure({ scrollLayout: "compact", scrollSnap: false });
+    });
+  })();
+</script>

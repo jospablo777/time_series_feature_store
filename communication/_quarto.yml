@@ -4,6 +4,7 @@ project:
   render:
     - index.qmd     # The presentation, and the main page of the site
     - tutorial.qmd
+  resources: img/diagrams/cover-dark.svg   # Only a style sheet mentions it, so Quarto doesn't see it
   post-render: after_render.lua
 
 website:
@@ -12,7 +13,7 @@ website:
   favicon: img/favicon.png
   open-graph:
     image: img/card.png
-    description: "A workshop to build a feature store with the liquor sales of Iowa: from 35 million sales to a forecast, in a laptop and with less than 2 GB of RAM."
+    description: "A workshop to build a feature store with the liquor sales of Iowa. We forecast the next eight weeks from 35 million sales, in a laptop and with less than 2 GB of RAM."
   twitter-card:
     card-style: summary_large_image
   search: false
