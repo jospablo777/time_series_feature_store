@@ -1,234 +1,231 @@
-# Building a feature store for time series forecasting with Mage & Feast
-Welcome to our feature store workshop. This workshop was originally scheduled to be presented at the [Data Day](https://sg.com.mx/dataday/) on October 21, 2025, in Monterrey, Mexico. In this session, we will guide you through the process of building a feature store for a multi-series forecasting project using Mage and Feast.
+# Building a feature store for time series forecasting with MageML and Feast
 
+Welcome to our feature store workshop. We take the liquor sales of Iowa, turn them into features, keep those features in a store, and forecast how many bottles each customer will buy in the next eight weeks. That's 35.5 million sales and four pipelines, and everything runs on a normal laptop with less than 2 GB of RAM.
 
-- Mage for data ingestion, transformation, and orchestration.
+You can follow it in two ways:
 
-- Feast for feature definitions, lineage, training/serving parity, and materialization.
+- [The presentation](https://jospablo777.github.io/time_series_feature_store/), with the ideas and many drawings
+- [The tutorial](https://jospablo777.github.io/time_series_feature_store/tutorial.html), with the explanation of each step
 
-We'll work with the [Iowa Liquor Sales](https://data.iowa.gov/Sales-Distribution/Iowa-Liquor-Sales/m3tr-qhgy/about_data) open dataset and produce training tables + online features you can query from a model. Also, [here](https://github.com/jospablo777/time_series_feature_store/blob/main/Feature_store_workshop-Data_Day_MTY_2025.pdf) is the presentation deck for this workshop if you want to dive deeper.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="communication/img/diagrams/system-dark.svg">
+  <img src="communication/img/diagrams/system-light.svg" alt="The system. MageML runs four pipelines around Feast, the feature store. The ingestion downloads the sales from the Iowa Data Hub, the features pipeline fills the store, the training reads its history, and the prediction reads its last values. The result is a forecast of eight weeks for 333 series.">
+</picture>
 
-![Our feature store diagram](img/feature_store_diagram.png)
+> [!NOTE]
+> We presented the first version at the [Data Day](https://sg.com.mx/dataday/) of Monterrey, Mexico, on October 21, 2025. In December 2026 we designed the system again, for three reasons:
+>
+> 1. The State of Iowa [moved its data](https://dom.iowa.gov/news/2026-05-19/iowa-open-data-moving-google) to the new [Iowa Data Hub](https://data.iowa.gov/), and our pipelines couldn't find it anymore.
+> 2. We moved the project from Mage to [MageML](https://github.com/jospablo777/mage-ml), a modern platform based on Mage that works with the current versions of Python, Polars, and pandas.
+> 3. The first version asked too much from your computer. Going from the sales to the training set took 19.5 seconds, 132 seconds of processor, and 7.5 GB of RAM. Now it takes 11.1 seconds, 15 of processor, and 1.2 GB.
+>
+> The first version is still there for you: [the code](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025) and [the slides](Feature_store_workshop-Data_Day_MTY_2025.pdf), in Spanish.
 
-## What you’ll learn
+## What you'll learn
 
-- To understand entities, data sources, feature views, and feature services in Feast.
+- What entities, data sources, feature views, and feature services are in Feast.
+- How to calculate features from time series without using the future by accident.
+- How to train a model with what you knew on each date, and predict with the same features.
+- How to let a file with rules decide if a new model takes the place of the old one.
+- What MageML and Feast can do together.
 
-- How to build reusable ETL/ELT pipelines in Mage that write to DuckDB/Parquet.
+## The tools
 
-- How to generate point-in-time correct training datasets and materialize them in an online store.
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="communication/img/diagrams/tools-dark.svg">
+  <img src="communication/img/diagrams/tools-light.svg" alt="Six cards with a logo. MageML runs each step in order and tests the results. Feast keeps each feature with its date. DuckDB does the heavy calculations with SQL. Polars moves and checks the tables. LightGBM learns from the examples. MLflow keeps the versions of the model.">
+</picture>
 
+We maintain MageML, so don't take us for neutral judges. If this is your first time with it, start with [our previous tutorial](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html). It explains the first pipeline of this project, block by block.
 
-## Tech stack
+## Get started
 
-- Python 3.11 & 3.12, `uv` for dependency management
-
-- Mage-AI (pipelines & blocks)
-
-- Feast (≥ 0.50)
-
-- DuckDB (offline store & local dev tables)
-
-- SQLite (online store)
-
-- Parquet/Arrow for feature artifacts
-
-All CLI commands below assume `uv` is installed. You can see the intallation instructions [here](https://docs.astral.sh/uv/getting-started/installation/), but can also be installed with pip (see below).
-
-
-
-## Repository structure:
-```
-time_series_feature_store/
-├── data/                               # Local data & caches (dev only; usually git-ignored)
-│   ├── features/                       # Materialized features (e.g., Parquet/Arrow) for inspection
-│   ├── iowa_liquor.duckdb              # Data we pulled from Iowa SODA API
-│   ├── online_store.db                 # Feast online store (SQLite, dev)
-│   ├── registry.db                     # Feast registry 
-│   └── info.txt                        
-│
-├── data_movement_and_transformation/   # Ingestion + transformation code (ETL/ELT pipelines)
-│   ├── custom/                         # Mage blocks
-│   ├── data_exporters/                 # Mage blocks, writers: DuckDB/Parquet/Feast sources
-│   ├── data_loaders/                   # Mage blocks, readers: APIs/DBs
-│   ├── sql/                            # Parameterized SQL used by loaders/transformers
-│   ├── transformers/                   # Mage blocks, feature engineering steps (clean/aggregate/encode)
-│   ├── pipelines/                      # Mage pipelines metadata
-│   ├── io_config.yaml                  # I/O profiles (local/dev/prod endpoints, creds handles)
-│   ├── metadata.yaml                   # Orchestrator metadata (pipeline defs, block config)
-│   ├── main.py                         # CLI entrypoints (run pipelines, bootstrap data)
-│   ├── pyproject.toml                  # Runtime & build deps for this package
-│   ├── README.md                       # How to run/extend ingestion & transforms
-│   └── uv.lock                         # Locked dependency graph (pin exact versions)
-│
-├── feature_store/                      # Feast repository (specs for entities, sources, features)
-│   ├── __init__.py
-│   ├── data_sources/                   # Feast DataSource objects (DuckDB/Parquet/SQL, etc.)
-│   ├── entities.py                     # Feast Entity definitions (keys, join semantics)
-│   ├── feature_views/                  # Feast FeatureView specs (schemas, TTLs, tags)
-│   ├── feature_services/               # Feast FeatureService groupings for training/online
-│   ├── pyproject.toml                  # Deps for the FS package
-│   └── uv.lock                         # Locked deps for reproducible FS runs
-│
-├── ml_dev_and_experimentation/         # Notebooks & experiments using the feature store
-│   ├── data/                           # Small sample slices for notebooks (ok to git-ignore)
-│   ├── notebooks/                      # Exploratory analysis, model prototyping
-│   ├── feature_store.yaml              # Same as the one on feature_store/
-│   ├── pyproject.toml                  # Deps for experimentation environment
-│   └── uv.lock                         # Locked deps for experiments
-│
-├── utils/                              # Reusable utilities shared across subprojects
-│   ├── utils/                          # Python package (e.g., logging, timing, FS helpers)
-│   ├── pyproject.toml                  # Deps for the utils package (if packaged separately)
-│   └── tsfs_utils.egg-info             # Build metadata (GENERATED; not needed in VCS)
-│
-├── metadata.yaml                       # Top-level project metadata (e.g., repo settings/docs)
-├── LICENSE                             # License for this repository
-└── README.md                           # Project overview, quickstart, and links to sub-READMEs
-```
-
-## Prerequisites
-
-- Python 3.11+ and uv
+You need macOS or Linux, 10 GB of free disk, and [uv](https://docs.astral.sh/uv/). This command installs uv:
 
 ```bash
-pip install uv
+curl -LsSf https://astral.sh/uv/install.sh | sh
 ```
 
-- Other dependencies will be pulled by uv.
+Then clone the repository and install the project:
 
-
-## Quickstart
-
-### 1) Install dependencies
-
-In each of the the environment folders (`data_movement_and_transformation`, `feature_store`, and `ml_dev_and_experimentation`) run:
 ```bash
-uv sync
+git clone https://github.com/jospablo777/time_series_feature_store.git
+cd time_series_feature_store/data_movement_and_transformation
+uv sync                                          # installs the project
+uv run mage workers prepare -p .                 # installs the environment of Feast
 ```
 
-This will pull and sync the dependencies for each "service".
+And run the four pipelines, in this order:
 
+```bash
+uv run mage run . socrata_iowa_liquor_pipeline   # downloads and cleans the sales
+uv run mage run . fill_feature_store             # calculates the features
+uv run mage run . train_weekly_sales             # trains the model, and gives it an exam
+uv run mage run . predict_weekly_sales           # forecasts the next eight weeks
+```
 
-### 2) Save liquor data locally for fast iteration (pull Iowa SODA and stage to DuckDB)
+The first one downloads 7 GB. With our connection of 90 Mbps it takes 12 minutes. If something interrupts it, use the same command again, and it continues with the years that are missing. For a shorter download, add `--var FIRST_YEAR=2022`: it's a third of the sales, and it's enough for the whole workshop.
 
-We store this data locally to save time, allowing us to avoid pulling everything from the SODA API each time we need it. Think of it as a low-latency source for this information. This approach is intended for learning purposes. To become more familiar with the pipeline that retrieves this data, you can refer to [this](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html) tutorial.
+The forecast will be in `data/forecasts`. Congrats!
 
-To pull the data from the Iowa Liquor API, run:
+## The pipelines
+
+| Pipeline | What it does | Blocks | Tests | Time | RAM |
+| --- | --- | ---: | ---: | ---: | ---: |
+| `socrata_iowa_liquor_pipeline` | Downloads the sales, cleans them, and writes a Parquet file per month | 11 | 32 | 20 s, plus the download | 1.5 GB |
+| `fill_feature_store` | Calculates 23 features, tests them, and fills both stores | 12 | 17 | 8 s | 1.0 GB |
+| `train_weekly_sales` | Trains the model with what we knew on each date, and evaluates it with the last year | 6 | 9 | 20 s | 1.5 GB |
+| `predict_weekly_sales` | Forecasts eight weeks, and checks our old forecasts | 7 | 9 | 5 s | 0.7 GB |
+
+Our model misses 13.5 of each 100 bottles. Repeating the last week misses 21, and the formula that a person would use in a spreadsheet misses 16.7.
+
+There is also `liquor_seasons`, a small pipeline with three blocks to learn how MageML works. It looks for the best month of each type of liquor, and it takes a second:
+
+```bash
+uv run mage run . liquor_seasons
+```
+
+## Ask the feature store
+
+A feature store can tell you what you knew on any date. Try it in the folder `feature_store`, with `uv run python`:
+
+```python
+import pandas as pd
+from feast import FeatureStore
+
+store = FeatureStore(".")
+answer = store.get_historical_features(
+    entity_df=pd.DataFrame({
+        "store_brand": "Fareway",
+        "liquor_type": "Cream",
+        "event_timestamp": pd.to_datetime(["2025-12-22", "2026-07-06", "2026-11-30"], utc=True),
+    }),
+    features=["sales_history:bottles_last_week", "sales_history:bottles_avg_13w"],
+).to_df().sort_values("event_timestamp")
+
+print(answer[["event_timestamp", "bottles_last_week", "bottles_avg_13w"]].round(1))
+```
+
+```text
+            event_timestamp  bottles_last_week  bottles_avg_13w
+1 2025-12-22 00:00:00+00:00              916.0            652.7
+0 2026-07-06 00:00:00+00:00              273.0            344.5
+2 2026-11-30 00:00:00+00:00              581.0            578.0
+```
+
+As you can see, cream liqueurs are for Christmas.
+
+## See it in your browser
+
+MageML has a user interface. There you can edit the blocks, run them one by one, and read the logs of every run. From the main folder of the project:
 
 ```bash
 cd data_movement_and_transformation
-uv run mage run . socrata_iowa_liquor_pipeline
+uv run mage start .
 ```
 
-This will pull raw records from the Iowa SODA API (bounded sample for workshop) and store them into `data/iowa_liquor.duckdb`. This pipeline also creates additional features not present in the original Iowa Liquor data.
+It opens in <http://localhost:6789>. The first time, sign in with the email `admin@admin.com` and the password `admin`, and change them in the settings.
 
-You need the complete data set (from 2012 to the current month) to obtain all liquor types and stores; otherwise, at ML-modeling time, you will encounter an error due to the lack of dummy columns. This is because several of the dummies (for stores and liquor types) we recorded in our feature store
-
-You will need to run this several times, using the pipeline `socrata_iowa_liquor_pipeline`. The number of times you need to run the pipeline should be around 4 to capture information from 2012 to 2025. The pipeline will incrementally add new data (data that is not present) to your local DuckDB.
-
-Please note that if you don't have enough resources, the pipeline run could crash. I apologize for this :(
-
-At this point, you should be thinking "That's a lot of technical debt you have there." And you're absolutely right. Technical debt is unavoidable, and in this case, needed so I can deliver this workshop to you on time 😅.
-
-
-### 3) Create the features of the store and fill it so we can use them
+Feast has another one, where you can look for a feature and read what it means, who takes care of it, and where it comes from. In another terminal, and from the main folder too:
 
 ```bash
-uv run mage run . holidays_us       # Get holidays data from Nager API
-uv run mage run . long_weekends_us  # Get long weekends data from Nager API
-
-# Now, with all the raw data we need, we tell Mage to create, move, and save the data of our features
-uv run mage run . fill_feature_store
-
-# Some extra data (total sales)
-uv run mage run . total_sales_weekly_python
-uv run mage run . total_sales_monthly_python
-```
-
-Also, I recommend you to explore the Mage's UI. For thus you can use:
-
-```bash
-uv run mage start
-```
-
-
-### 4) Apply Feast repo (entities, data sources, feature views)
-```bash
-cd ../feature_store
-uv run feast apply
-```
-
-This compiles and writes the registry to `data/registry.db`. With the compiled feature store, we can now view the metadata of our features and also interact with the feature store.
-
-I also encourage you to explore the feature store user interface. You can do it as follows:
-```bash
+cd feature_store
 uv run feast ui --port 8889
 ```
 
-This will start a local server, and you will be able to explore our feature store at [http://localhost:8889/](http://localhost:8889/). Here you will be able to discover the available features and check their metadata like `description`, `owners`, `type`, `relations`, and so on.
+## What we gained with the update
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="communication/img/diagrams/before-after-dark.svg">
+  <img src="communication/img/diagrams/before-after-light.svg" alt="Loading five years of sales took 79.1 seconds, 120 seconds of CPU and 36.1 GB of RAM in 2025, and now it takes 7.5 seconds, 46 of CPU and 1.1 GB. Going from the sales to the training set took 19.5 seconds, 132 of CPU and 7.5 GB, and now it takes 11.1 seconds, 15 of CPU and 1.2 GB.">
+</picture>
 
-### 5) Get training data and build a forecaster with it
-```bash
-cd ../ml_dev_and_experimentation
+The folder [benchmarks](benchmarks/README.md) has all the numbers, and the scripts to repeat them on your computer.
 
-# We will use Jupyter Lab to ensure we are using our uv ML environment
-uv run jupyter lab
-```
+## Useful commands
 
-Here, you can go to `ml_dev_and_experimentation/notebooks/skforecast_forecast.ipynb` and explore how we can use Feast to get some training data from our feature store.
-
-## Common commands
+Run them in the folder `data_movement_and_transformation`:
 
 ```bash
-# Run a Mage pipeline
-cd data_movement_and_transformation
-uv run mage run . <pipeline_name>
+# See the graph of a pipeline
+uv run mage pipelines graph . fill_feature_store
 
-# Feast lifecycle
-cd ../feature_store
-uv run feast apply
-uv run feast ui      # Browse registry/objects locally
-uv run feast materialize 2024-01-01T00:00:00 2024-12-31T23:59:59
+# See your runs, and what a block returned
+uv run mage runs list .
+uv run mage outputs show . fill_feature_store compare_stores
+
+# See which model is in use, and go back to the one before
+uv run mage release-status . weekly_sales
+uv run mage release-rollback . weekly_sales
+
+# Read the catalog of features in the terminal
+uv run mage feature-store registry .
+
+# See how much disk MageML uses, and remove what is no longer needed
+uv run mage storage show --project .
+uv run mage storage clean --project .
 ```
 
-## Troubleshooting
+MageML keeps the output of each block in `~/.mage_data`. After the first load, that is around 5 GB.
 
-- DuckDB locked or file busy
+To run the pipelines every day without typing anything, change `status` to `active` in their `triggers.yaml` files, and leave `mage start` running. The tutorial [explains how](https://jospablo777.github.io/time_series_feature_store/tutorial.html#let-it-work-alone).
 
-    - Stop active Python processes; remove iowa_liquor.duckdb.wal if present; re-run the step.
+## Project structure
 
-- Feast registry drift
+```text
+time_series_feature_store/
+├── data_movement_and_transformation/   # Our MageML project
+│   ├── pipelines/                      # The blocks of each pipeline, and its schedule
+│   ├── data_loaders/                   # Blocks that bring data
+│   ├── transformers/                   # Blocks that transform it, in SQL or Python
+│   ├── data_exporters/                 # Blocks that store the results
+│   ├── custom/                         # Blocks that check something, or talk with Feast
+│   ├── releases/                       # The rules that a new model has to pass
+│   └── utils/                          # Code that our blocks share, like the model
+├── feature_store/                      # What each feature means
+├── ml_dev_and_experimentation/         # Notebooks to try ideas
+├── benchmarks/                         # How we measured the time and the RAM
+├── communication/                      # The source of the website and its drawings
+├── docs/                               # The website, made from the folder above
+└── data/                               # What the pipelines write. Git ignores it
+    ├── raw/                            # The files of Iowa, one per year
+    ├── iowa_liquor_sales/              # The clean sales, one file per month
+    ├── weekly_sales.parquet            # The bottles of each customer per week
+    ├── feature_store/                  # The two stores and the catalog of Feast
+    ├── forecasts/                      # Our forecasts, one file per date
+    └── work.duckdb                     # Where the SQL blocks leave their tables
+```
 
-    - Delete data/registry.db (dev only), then uv run feast apply.
+Each folder with code has its own README:
 
-- Materialize finds no rows
+- [data_movement_and_transformation](data_movement_and_transformation/README.md) has the blocks of each pipeline, and its variables.
+- [feature_store](feature_store/README.md) explains how to add a feature.
+- [ml_dev_and_experimentation](ml_dev_and_experimentation/README.md) has the notebooks, and what you will find in each one.
+- [communication](communication/README.md) explains how to render the website and how to change a drawing.
 
-    - Check your DataSource time column and field_mapping; verify the date range and time zone.
+## Limitations
 
+- We tested the system on macOS, and the first version also ran on Ubuntu 24.04. We haven't tried it on Windows.
+- Feature stores aren't traditionally used for forecasting. Hence, this use case could be controversial.
+- The model doesn't know about new products, promotions, or a strike of truck drivers. If something like that comes, call a person.
+
+If a pipeline stops, the tutorial has [a list of the usual problems](https://jospablo777.github.io/time_series_feature_store/tutorial.html#if-something-fails).
 
 ## License
 
-This project is licensed under the terms of the repository’s `MIT License`.
-
+The code has the [MIT license](LICENSE). The fonts, the icons, and the logos of the drawings keep their own licenses, and [this list](communication/README.md#licenses) has all of them. The data belongs to the State of Iowa, which publishes it in the [Iowa Data Hub](https://data.iowa.gov/catalog/dataset/1051) with the license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Citation
 
 As always, there is no need to cite, yet it would mean a lot if you did 😃. Feel free to use this code and project structure in your personal or work projects!
 
-
-## Limitations
-
-- The system was tested only on Linux (Ubuntu 24.04) and macOS; hence, it could present instabilities on Windows systems.
-
-- Feature stores are by default time series systems and are not traditionally used for forecasting. Hence, this use case could be controversial.
-
-
 ## Acknowledgements
 
-- Mage: data pipelines and orchestration.
+- To the people of the Data Day, for the invitation, and to everybody who came to the workshop in Monterrey.
+- To the people behind Mage, Feast, DuckDB, Polars, LightGBM, and MLflow, who share their work with all of us.
+- To the State of Iowa, for keeping its data open.
 
-- Feast: feature store, training/serving consistency.
+## Contact
 
-- Iowa Department of Commerce (open data source).
+- LinkedIn: [José Pablo Barrantes](https://www.linkedin.com/in/jose-barrantes/)
+- BlueSky: [doggofan77.bsky.social](https://bsky.app/profile/doggofan77.bsky.social)
