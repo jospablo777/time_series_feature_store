@@ -1,88 +1,108 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+# Each brand, with the pattern we look for in the name of the store. The \b means "here starts or
+# ends a word", \s+ is one or more spaces, and a ? makes the character before it optional.
+#
+# Polars checks the patterns in order and stays with the first one that matches.
+BRANDS = {
+    "Smokin' Joe's": r"SMOKIN[ '\-]*JOE'?S",
+    "Casey's": r"\bCASEY'?S\b",
+    # Maverik bought Kum & Go in 2023, and in July 2025 the stores of Iowa began to change their
+    # name. For us they are the same customer. With two brands, Kum & Go would vanish one day, and
+    # Maverik would be born without a past to learn from.
+    "Maverik": r"\bMAVERIK\b|KUM\s*&\s*GO",
+    "Hy-Vee": r"\bHY-?VEE\b",
+    "Fareway": r"\bFAREWAY\b",
+    "Kwik": r"KWIK",
+    "Yesway": r"\bYESWAY\b",
+    "QuikTrip": r"\bQUIK\s*TRIP\b",
+    "Walmart": r"\bWAL.?MART\b",
+    "Sam's Club": r"SAM'?S\s*CLUB",
+    "Target": r"\bTARGET\b|SUPER\s*TARGET",
+    "Costco": r"\bCOSTCO\b",
+    "Walgreens": r"\bWALGREENS\b",
+    "CVS": r"\bCVS\b",
+    "Circle K": r"\bCIRCLE\s*K\b",
+    "Big 10 Mart": r"\bBIG\s*10\s*MART\b",
+    "7-Eleven": r"7[-\s]*ELEVEN",
+    "Tobacco Outlet Plus": r"TOBACCO\s+OUTLET\s+PLUS",
+    "Central City Liquor": r"CENTRAL\s*CITY",
+    "Benz Distributing": r"BENZ\s+DISTRIBUTING",
+    "Cyclone Liquors": r"CYCLONE\s+LIQUORS",
+    "Wilkie Liquors": r"WILKIE\s+LIQUORS",
+    "Happy's Wine & Spirits": r"HAPPY'?S\s+WINE\s+&\s+SPIRITS",
+    "Charlie's Wine & Spirits": r"CHARLIE'S\s+WINE\s+AND\s+SPIRITS",
+    "Quick Shop": r"QUICK\s+SHOP",
+    "Okoboji Avenue Liquor": r"OKOBOJI\s+AVENUE\s+LIQUOR",
+    "Lot-A-Spirits": r"LOT-?A-?SPIRITS",
+    "I-80 Liquor": r"I-?80\s+LIQUOR",
+    "JD Spirits": r"J D SPIRITS",
+    "Keokuk Spirits": r"KEOKUK\s+SPIRITS",
+    "Bootleggin' Barzini's": r"BOOTLEGGIN",
+    "Pit Stop Liquors": r"PIT\s+STOP\s+LIQUORS",
+    "Sid's Beverage Shop": r"SID'S\s+BEVERAGE",
+    "Cork and Bottle": r"CORK\s+AND\s+BOTTLE",
+    "Lake Liquors": r"LAKE\s+LIQUORS",
+    "B & C Liquor": r"B AND C LIQUOR",
+    "Lickety Liquor": r"LICKETY\s+LIQUOR",
+    "Iowa Street Market": r"IOWA STREET MARKET",
+    "Great Pastimes": r"GREAT\s+PASTIMES",
+    "Round Window Liquor": r"ROUND\s+WINDOW",
+    "Celtics Beverage Co": r"CELTICS\s+BEVERAGE",
+}
+
 
 @transformer
 def transform(data, *args, **kwargs):
     """
-    Ingest data from the upstring parent block and creates new 'price and sales' related variables. 
+    Finds the brand of each store in its name.
 
-    New variables: 
-        store_brand (Utf8): classifies the main brand of the store.
+    Iowa has more than 3,500 stores in this data, and many of them sell a few bottles a week. That
+    is too little to forecast one by one. With the brand we group them into 42 customers, and that
+    is the level we forecast.
+
+    New variables:
+        store_brand (String): the brand of the store. The stores without a brand in our list go
+                              together under "Other".
 
     Args:
-        data (pl.DataFrame): The output from the upstream parent block
+        data (pl.LazyFrame): the output from the upstream parent block.
 
     Returns:
-        data (pl.DataFrame): a data frame with new variables added.
+        pl.LazyFrame: the same rows, with the new variable added.
     """
-    nm = pl.col("name")
+    name = pl.col("store_name").str
 
-    data = data.with_columns(
-        store_brand = (
-            pl.when(nm.str.contains(r"SMOKIN[ '\-]*JOE'?S").fill_null(False)).then(pl.lit("Smokin' Joe's"))
-            .when(nm.str.contains(r"\bCASEY'?S\b|GOODSTOP BY CASEY'?S").fill_null(False)).then(pl.lit("Casey's"))
-            .when(nm.str.contains(r"KUM\s*&\s*GO").fill_null(False)).then(pl.lit("Kum & Go"))
-            .when(nm.str.contains(r"\bHY-?VEE\b").fill_null(False)).then(pl.lit("Hy-Vee"))
-            .when(nm.str.contains(r"\bFAREWAY\b").fill_null(False)).then(pl.lit("Fareway"))
-            .when(nm.str.contains(r"KWIK").fill_null(False)).then(pl.lit("Kwik"))
-            .when(nm.str.contains(r"\bYESWAY\b").fill_null(False)).then(pl.lit("Yesway"))
-            .when(nm.str.contains(r"\bQUIK\s*TRIP\b").fill_null(False)).then(pl.lit("QuikTrip"))
-            .when(nm.str.contains(r"\bWAL.?MART\b").fill_null(False)).then(pl.lit("Walmart"))
-            .when(nm.str.contains(r"SAM'?S\s*CLUB").fill_null(False)).then(pl.lit("Sam's Club"))
-            .when(nm.str.contains(r"\bTARGET\b|SUPER\s*TARGET").fill_null(False)).then(pl.lit("Target"))
-            .when(nm.str.contains(r"\bCOSTCO\b").fill_null(False)).then(pl.lit("Costco"))
-            .when(nm.str.contains(r"\bWALGREENS\b").fill_null(False)).then(pl.lit("Walgreens"))
-            .when(nm.str.contains(r"\bCVS(\s*/\s*PHARMACY)?\b").fill_null(False)).then(pl.lit("CVS"))
-            .when(nm.str.contains(r"\bCIRCLE\s*K\b").fill_null(False)).then(pl.lit("Circle K"))
-            .when(nm.str.contains(r"\bBIG\s*10\s*MART\b").fill_null(False)).then(pl.lit("Big 10 Mart"))
-            .when(nm.str.contains(r"7[-\s]*ELEVEN").fill_null(False)).then(pl.lit("7-Eleven"))
-            .when(nm.str.contains(r"TOBACCO\s+OUTLET\s+PLUS").fill_null(False)).then(pl.lit("Tobacco Outlet Plus"))
-            .when(nm.str.contains(r"CENTRAL\s*CITY").fill_null(False)).then(pl.lit("Central City Liquor"))
-            .when(nm.str.contains(r"BENZ\s+DISTRIBUTING").fill_null(False)).then(pl.lit("Benz Distributing"))
-            .when(nm.str.contains(r"CYCLONE\s+LIQUORS").fill_null(False)).then(pl.lit("Cyclone Liquors"))
-            .when(nm.str.contains(r"WILKIE\s+LIQUORS").fill_null(False)).then(pl.lit("Wilkie Liquors"))
-            .when(nm.str.contains(r"HAPPY'?S\s+WINE\s+&\s+SPIRITS").fill_null(False)).then(pl.lit("Happy's Wine & Spirits"))
-            .when(nm.str.contains(r"CHARLIE'S\s+WINE\s+AND\s+SPIRITS").fill_null(False)).then(pl.lit("Charlie's Wine & Spirits"))
-            .when(nm.str.contains(r"QUICK\s+SHOP").fill_null(False)).then(pl.lit("Quick Shop"))
-            .when(nm.str.contains(r"OKOBOJI\s+AVENUE\s+LIQUOR").fill_null(False)).then(pl.lit("Okoboji Avenue Liquor"))
-            .when(nm.str.contains(r"LOT-?A-?SPIRITS").fill_null(False)).then(pl.lit("Lot-A-Spirits"))
-            .when(nm.str.contains(r"I-?80\s+LIQUOR").fill_null(False)).then(pl.lit("I-80 Liquor"))
-            .when(nm.str.contains(r"J D SPIRITS").fill_null(False)).then(pl.lit("JD Spirits"))
-            .when(nm.str.contains(r"KEOKUK\s+SPIRITS").fill_null(False)).then(pl.lit("Keokuk Spirits"))
-            .when(nm.str.contains(r"BOOTLEGGIN").fill_null(False)).then(pl.lit("Bootleggin' Barzini's"))
-            .when(nm.str.contains(r"PIT\s+STOP\s+LIQUORS").fill_null(False)).then(pl.lit("Pit Stop Liquors"))
-            .when(nm.str.contains(r"SID'S\s+BEVERAGE").fill_null(False)).then(pl.lit("Sid's Beverage Shop"))
-            .when(nm.str.contains(r"CORK\s+AND\s+BOTTLE").fill_null(False)).then(pl.lit("Cork and Bottle"))
-            .when(nm.str.contains(r"LAKE\s+LIQUORS").fill_null(False)).then(pl.lit("Lake Liquors"))
-            .when(nm.str.contains(r"B AND C LIQUOR").fill_null(False)).then(pl.lit("B & C Liquor"))
-            .when(nm.str.contains(r"LICKETY\s+LIQUOR").fill_null(False)).then(pl.lit("Lickety Liquor"))
-            .when(nm.str.contains(r"IOWA STREET MARKET").fill_null(False)).then(pl.lit("Iowa Street Market"))
-            .when(nm.str.contains(r"GREAT\s+PASTIMES").fill_null(False)).then(pl.lit("Great Pastimes"))
-            .when(nm.str.contains(r"ROUND\s+WINDOW").fill_null(False)).then(pl.lit("Round Window Liquor"))
-            .when(nm.str.contains(r"CELTICS\s+BEVERAGE").fill_null(False)).then(pl.lit("Celtics Beverage Co"))
-            .otherwise(pl.lit("Other"))
-        ).cast(pl.String)  
-    )
+    # when() works like the CASE of SQL. We start with a condition that is never true, so the loop
+    # can add one WHEN for each brand. Without the loop we would write 41 almost equal lines.
+    brand = pl.when(False).then(None)
+    for store_brand, pattern in BRANDS.items():
+        brand = brand.when(name.contains(pattern)).then(pl.lit(store_brand))
 
-    print("Store brand classification, done.")
-    return data
+    report("Finding the brand of each store.", **kwargs)
+    return data.with_columns(brand.otherwise(pl.lit("Other")).alias("store_brand"))
 
-
-@test
-def test_output(output, *args) -> None:
-    """
-    Test the output exists.
-    """
-    assert output is not None, 'The output is undefined'
 
 @test
 def test_store_brand_col(output, *args) -> None:
     """
-    Test the new liquor_type column.
+    The new store_brand column is text.
     """
-    assert output.get_column("store_brand") is not None, 'The column store_brand is undefined'
-    assert output.get_column("store_brand").dtype == pl.String, "The new variable type doesn't match"
+    dtype = output.collect_schema()["store_brand"]
+    assert dtype == pl.String, f"store_brand should be String, got {dtype}"
+
+
+@test
+def test_brands_are_known(output, *args) -> None:
+    """
+    The brand is part of the key of our feature store. A null, or a brand out of our list, would
+    become a series that no model knows.
+    """
+    found = output.select(pl.col("store_brand").unique()).collect().to_series().to_list()
+    unknown = set(found) - {*BRANDS, "Other"}
+    assert not unknown, f"Unknown store brands: {sorted(map(str, unknown))}"

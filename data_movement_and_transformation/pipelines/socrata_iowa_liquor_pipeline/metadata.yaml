@@ -1,230 +1,85 @@
-blocks:
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - pull_data_from_socrata
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: get_schema_from_metadata
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: get_schema_from_metadata
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - product_transformations
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: pull_data_from_socrata
-  retry_config: null
-  status: updated
-  timeout: null
-  type: data_loader
-  upstream_blocks:
-  - get_schema_from_metadata
-  - soda_records_per_year
-  - check_local_db
-  uuid: pull_data_from_socrata
-- all_upstream_blocks_executed: false
-  color: null
-  configuration:
-    file_path: transformers/product_transformations.py
-    file_source:
-      path: transformers/product_transformations.py
-  downstream_blocks:
-  - store_brand
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: product_transformations
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - pull_data_from_socrata
-  uuid: product_transformations
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - sales_and_price_related_metrics
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: store_brand
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - product_transformations
-  uuid: store_brand
-- all_upstream_blocks_executed: false
-  color: null
-  configuration:
-    file_path: transformers/sales_and_price_related_metrics.py
-    file_source:
-      path: transformers/sales_and_price_related_metrics.py
-  downstream_blocks:
-  - volume_based_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: sales_and_price_related_metrics
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - store_brand
-  uuid: sales_and_price_related_metrics
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - time_based_features
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: volume_based_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - sales_and_price_related_metrics
-  uuid: volume_based_features
-- all_upstream_blocks_executed: false
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - create_duckdb_table
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: time_based_features
-  retry_config: null
-  status: executed
-  timeout: null
-  type: transformer
-  upstream_blocks:
-  - volume_based_features
-  uuid: time_based_features
-- all_upstream_blocks_executed: false
-  color: null
-  configuration:
-    file_path: data_exporters/create_duckdb_table.py
-    file_source:
-      path: data_exporters/create_duckdb_table.py
-  downstream_blocks:
-  - export_polars_to_duckdb
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: create_duckdb_table
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - time_based_features
-  uuid: create_duckdb_table
-- all_upstream_blocks_executed: false
-  color: null
-  configuration:
-    file_path: data_exporters/export_polars_to_duckdb.py
-    file_source:
-      path: data_exporters/export_polars_to_duckdb.py
-  downstream_blocks: []
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: export_polars_to_duckdb
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_exporter
-  upstream_blocks:
-  - create_duckdb_table
-  uuid: export_polars_to_duckdb
-- all_upstream_blocks_executed: true
-  color: null
-  configuration: {}
-  downstream_blocks:
-  - pull_data_from_socrata
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: soda_records_per_year
-  retry_config: null
-  status: executed
-  timeout: null
-  type: data_loader
-  upstream_blocks: []
-  uuid: soda_records_per_year
-- all_upstream_blocks_executed: true
-  color: teal
-  configuration:
-    file_path: custom/check_local_db.py
-    file_source:
-      path: custom/check_local_db.py
-  downstream_blocks:
-  - pull_data_from_socrata
-  executor_config: null
-  executor_type: local_python
-  has_callback: false
-  language: python
-  name: check_local_db
-  retry_config: null
-  status: executed
-  timeout: null
-  type: custom
-  upstream_blocks: []
-  uuid: check_local_db
-cache_block_output_in_memory: false
-callbacks: []
-concurrency_config: {}
-conditionals: []
-created_at: '2024-12-24 18:34:18.479807+00:00'
-data_integration: null
-description: Pipeline will download the dataset from the Socrata API and store it
-  locally in a DuckDB database. This way it will be faster to experiment (avoid slow
-  calls to the SODA API)
-executor_config: {}
-executor_count: 1
-executor_type: null
-extensions: {}
-name: socrata_iowa_liquor_pipeline
-notification_config: {}
-remote_variables_dir: null
-retry_config: {}
-run_pipeline_in_one_process: false
-settings:
-  triggers: null
-spark_config: {}
-tags: []
-type: python
 uuid: socrata_iowa_liquor_pipeline
+name: socrata_iowa_liquor_pipeline
+description: Iowa liquor sales from the Iowa Data Hub to monthly Parquet files. It adds the brand
+  of each store and some variables about the product, the price and the volume.
+type: python
+tags: [1 ingestion]
+
 variables:
-  DATASET_ID: m3tr-qhgy
-  DOMAIN: data.iowa.gov
-variables_dir: /Users/josep/.mage_data/data_movement_and_transformation
-widgets: []
+  DOMAIN: idh-be.iowa.gov
+  DATASET_ID: 1051
+  TABLE_DIR: ../data/iowa_liquor_sales
+  YEARS_PER_RUN: 50
+variable_types:
+  DOMAIN:
+    type: string
+    required: true
+    description: Address of the Iowa Data Hub API.
+  DATASET_ID:
+    type: integer
+    required: true
+    description: 'Data set we read the schema from: all the sales since 2012.'
+  TABLE_DIR:
+    type: string
+    required: true
+    description: Folder of the monthly Parquet files.
+  YEARS_PER_RUN:
+    type: integer
+    min: 1
+    max: 50
+    required: true
+    description: How many years a run downloads at most. The default covers all of them. Use 1 to
+      try the pipeline.
+
+blocks:
+- uuid: get_schema_from_metadata
+  type: data_loader
+  language: python
+  upstream_blocks: []
+  retry_config: &patience       # The API has slow days: we wait longer after each failure
+    retries: 3
+    delay: 30
+    max_delay: 300
+    exponential_backoff: true
+- uuid: soda_records_per_year
+  type: data_loader
+  language: python
+  upstream_blocks: []
+  retry_config: *patience
+- uuid: check_local_db
+  type: custom
+  language: python
+  upstream_blocks: []
+- uuid: pull_data_from_socrata
+  type: data_loader
+  language: python
+  upstream_blocks: [get_schema_from_metadata, soda_records_per_year, check_local_db]
+  retry_config: *patience
+- uuid: product_transformations
+  type: transformer
+  language: python
+  upstream_blocks: [pull_data_from_socrata]
+- uuid: store_brand
+  type: transformer
+  language: python
+  upstream_blocks: [product_transformations]
+- uuid: sales_and_price_related_metrics
+  type: transformer
+  language: python
+  upstream_blocks: [store_brand]
+- uuid: volume_based_features
+  type: transformer
+  language: python
+  upstream_blocks: [sales_and_price_related_metrics]
+- uuid: time_based_features
+  type: transformer
+  language: python
+  upstream_blocks: [volume_based_features]
+- uuid: enforce_table_schema
+  type: transformer
+  language: python
+  upstream_blocks: [time_based_features]
+- uuid: export_polars_to_parquet
+  type: data_exporter
+  language: python
+  upstream_blocks: [enforce_table_schema]

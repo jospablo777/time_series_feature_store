@@ -1,1 +1,10 @@
 project_uuid: 70ae96ad6e7140529b2f800e0c0be9d9
+
+# Our blocks pass Polars tables to each other
+features:
+  polars: true
+
+# Where our Feast repository is, and the worker that can read it (it has pandas 2)
+feature_store:
+  repo: ../feature_store
+  worker: feast

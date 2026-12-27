@@ -7,7 +7,11 @@
 version: 0.1.1
 
 default:
-  DUCKDB_DATABASE: ../data/iowa_liquor.duckdb
-
-readonly:
-  DUCKDB_DATABASE: ../data/iowa_liquor.duckdb;ACCESS_MODE=READ_ONLY
+  # Our SQL blocks leave their tables in this DuckDB file, so the next block can read them. You can
+  # delete it when nothing is running: the next run creates it again.
+  DUCKDB_DATABASE: ../data/work.duckdb
+  DUCKDB_SCHEMA: main
+  DUCKDB_SETTINGS:
+    # DuckDB takes up to 80% of the RAM if nobody says otherwise. When it reaches this limit it
+    # continues on the disk.
+    memory_limit: 2GB

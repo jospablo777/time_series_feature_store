@@ -1,59 +1,71 @@
 import polars as pl
+from utils.progress import report
 if 'transformer' not in globals():
     from mage_ai.data_preparation.decorators import transformer
 if 'test' not in globals():
     from mage_ai.data_preparation.decorators import test
 
+ML_PER_LITER = 1000
+
 
 @transformer
 def transform_volume(data, *args, **kwargs):
     """
-    Ingest data from the upstring parent block and creates new volume related variables. 
+    Ingests data from the upstream parent block and creates new volume related variables.
 
-    New variables: 
-        total_volume_ordered_L (Float64): total volume ordered in Liters of the product.
-        volume_to_revenue_ratio (Float64): Indicates how much volume was sold per dollar earned
+    We compute the liters ourselves, with the size of the bottle and the number of bottles. The API
+    has its own sales_liters, but between November 2025 and January 2026 it lost its decimals: six
+    bottles of 750 mL are 4.5 liters, and there you will find 4.
+
+    New variables:
+        total_volume_ordered_L (Float64): total volume ordered of the product, in liters.
+        volume_to_revenue_ratio (Float64): indicates how much volume was sold per dollar earned.
 
     Args:
-        data (pl.DataFrame): The output from the upstream parent block
+        data (pl.LazyFrame): the output from the upstream parent block.
 
     Returns:
-        data (pl.DataFrame): a data frame with new variables added.
+        pl.LazyFrame: the same rows, with the new variables added.
     """
-    volml   = pl.col("bottle_volume_ml")
-    bottles = pl.col("sale_bottles")
-    liters  = pl.col("sale_liters")
-    dollars = pl.col("sale_dollars")
+    liters = pl.col("bottle_volume_ml") * pl.col("sales_bottles") / ML_PER_LITER
+    dollars = pl.col("sales_dollars")
 
     data = data.with_columns(
-        # mL → L
-        total_volume_ordered_L     = (volml * bottles) / 1000.0,
-        volume_to_revenue_ratio    = liters / dollars,
+        # Volume ordered
+        liters.alias("total_volume_ordered_L"),
+        # Volume/revenue ratio. Some rows have zero dollars, and there we leave a null.
+        pl.when(dollars != 0).then(liters / dollars).alias("volume_to_revenue_ratio"),
     )
 
-    print("Volume-based features, computed.")
+    report("Computing the volume-based features.", **kwargs)
     return data
 
 
 @test
-def test_output(output, *args) -> None:
+def test_total_volume_col(output, *args) -> None:
     """
-    Test the output exists.
+    The new total_volume_ordered_L column is a decimal number.
     """
-    assert output is not None, 'The output is undefined'
+    dtype = output.collect_schema()["total_volume_ordered_L"]
+    assert dtype == pl.Float64, f"total_volume_ordered_L should be Float64, got {dtype}"
+
 
 @test
-def test_total_volume_output(output, *args) -> None:
+def test_volume_to_revenue_is_finite(output, *args) -> None:
     """
-    Test the new total_volume_ordered_L column.
+    We didn't divide by zero dollars in any row.
     """
-    assert output.get_column("total_volume_ordered_L") is not None, 'The column total_volume_ordered_L is undefined'
-    assert output.get_column("total_volume_ordered_L").dtype == pl.Float32, "The new variable type doesn't match"
+    infinite = output.select(pl.col("volume_to_revenue_ratio").is_infinite().sum()).collect().item()
+    assert infinite == 0, f"{infinite:,} rows have an infinite volume to revenue ratio"
+
 
 @test
-def test_volume_to_revenue_output(output, *args) -> None:
+def test_total_volume_matches_api(output, *args) -> None:
     """
-    Test the new volume_to_revenue_ratio column.
+    Our liters are close to the ones the API publishes. We accept a difference of 5% in the total,
+    enough for the months that lost their decimals.
     """
-    assert output.get_column("volume_to_revenue_ratio") is not None, 'The column volume_to_revenue_ratio is undefined'
-    assert output.get_column("volume_to_revenue_ratio").dtype == pl.Float32, "The new variable type doesn't match"
+    ours, published = output.select(
+        pl.col("total_volume_ordered_L").sum(), pl.col("sales_liters").sum()
+    ).collect().row(0)
+    assert abs(ours - published) <= 0.05 * abs(ours), f"We computed {ours:,.0f} L and the API has {published:,.0f} L"

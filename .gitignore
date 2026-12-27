@@ -230,8 +230,11 @@ logs/
 mage-ai.db
 mage_data/
 secrets/
+do_not_commit/
 DO_NOT_COMMIT
 .file_versions
+# What the MageML server writes in the project
+.mage/
 .gitkeep
 
 # -------------------------
