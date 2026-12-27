@@ -338,19 +338,20 @@ def point_in_time(c):
 @diagram(
     "exam", 960, 366, "The exam is about a year that the model hasn't seen",
     "A line of time from November 2020 to November 2026. The model studies the questions of 65 "
-    "Mondays, 190,520 in total. Then comes one Monday whose answers arrived during the exam, 1,384 "
-    "questions that nobody uses. The last year is the exam: 14 Mondays and 35,128 questions.",
+    "Mondays, 190,520 in total. Half of the questions of the last of those Mondays, 1,384, got their "
+    "answers during the exam, and nobody uses them. The last year is the exam: 14 Mondays and "
+    "35,128 questions.",
 )
 def exam(c):
     left, right, line = 20, 940, 150
-    mondays = 80
+    mondays = 79
     step = (right - left) / (mondays - 1)
-    # The Monday between the two boxes belongs to neither of them
-    c.box(10, 86, left + 64.5 * step - 10, 92, "blue soft", radius=12)
-    c.box(left + 65.5 * step, 86, right + 12 - left - 65.5 * step, 92, "yellow soft", radius=12)
+    # Half of the questions of the Monday between the two boxes belong to neither of them
+    c.box(10, 86, left + 63.5 * step - 10, 92, "blue soft", radius=12)
+    c.box(left + 64.5 * step, 86, right + 12 - left - 64.5 * step, 92, "yellow soft", radius=12)
     for number in range(mondays):
         x = left + number * step
-        color = "blue" if number < 65 else "series gray" if number == 65 else "yellow"
+        color = "blue" if number < 64 else "series gray" if number == 64 else "yellow"
         c.circle(x, line - 18, 4.6, color)
     for year in range(2021, 2027):
         # The first Monday is November 30, 2020, and there is one every four weeks
@@ -362,15 +363,15 @@ def exam(c):
     c.text(936, 34, "The exam", 19, 650, align="end")
     c.phrase(936, 62, [("35,128", dict(weight=700)), (" questions, 14 Mondays", {})], 17, "end")
 
-    x = left + 65 * step
+    x = left + 64 * step
     c.arrow((x, 206), (x, 146), line=2)
     c.box(400, 210, 548, 146, "card", radius=12)
     c.icon("hourglass", 434, 246, 34, "ink", line=1.6)
     c.text(462, 252, "Neither of the two: 1,384 questions", 17, 650, align="start")
     c.lines(
         674, 308,
-        ["We asked them before the exam, about weeks that ended", "during the exam. On the first day of the exam, nobody",
-         "had their answers yet."], 15.5, color="soft",
+        ["On October 27 we asked about eight weeks, and four of them", "ended during the exam. On its first day, nobody had",
+         "those answers yet."], 15.5, color="soft",
     )
     c.box(10, 210, 374, 146, "coral soft", radius=12)
     c.icon("arrows-diff", 44, 246, 34, "ink", line=1.6)

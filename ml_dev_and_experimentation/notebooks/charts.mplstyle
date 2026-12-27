@@ -1,0 +1,32 @@
+# Our charts have no background and their text is gray, so they read well in light and in dark mode
+figure.facecolor: none
+axes.facecolor: none
+savefig.facecolor: none
+figure.dpi: 130
+figure.constrained_layout.use: True
+
+text.color: 76838F
+axes.labelcolor: 76838F
+axes.titlecolor: 76838F
+axes.titlelocation: left
+axes.titleweight: bold
+axes.titlesize: 10
+# When all the labels are light, or all are dark, Jupyter paints a background under the chart. These
+# two grays are on each side of its limit, so it leaves the chart as it is
+xtick.color: 76838F
+ytick.color: 75828E
+font.size: 9
+
+# The data has the strong lines, and the axes stay behind
+axes.spines.top: False
+axes.spines.right: False
+axes.spines.left: False
+axes.edgecolor: 76838F
+axes.grid: True
+axes.grid.axis: y
+grid.color: 76838F
+grid.alpha: 0.25
+axes.axisbelow: True
+lines.linewidth: 2
+legend.frameon: False
+axes.prop_cycle: cycler('color', ['0089A8', '7D55EC', 'E8503F', '76838F'])
