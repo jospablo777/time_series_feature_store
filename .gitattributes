@@ -1,0 +1,4 @@
+# GitHub counts the languages of a repository by the size of its files, and the charts inside of a
+# notebook weigh more than all our code. With these lines it counts the code of the pipelines, with SQL.
+*.ipynb linguist-documentation
+*.sql linguist-detectable
