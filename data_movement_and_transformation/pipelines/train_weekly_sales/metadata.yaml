@@ -1,0 +1,81 @@
+uuid: train_weekly_sales
+name: train_weekly_sales
+description: Asks the feature store what we knew on each date of the last six years, trains a model with
+  it, evaluates the model with the last year, and registers it in MLflow.
+type: python
+tags: [3 training]
+
+variables:
+  WEEKLY_SALES: ../data/weekly_sales.parquet
+  OFFLINE_STORE: ../data/feature_store/offline
+  FEATURE_REPO: ../feature_store
+  FEATURE_SERVICE: weekly_sales_v1
+  MODEL_NAME: weekly_sales
+  HORIZON: 8
+  YEARS_OF_HISTORY: 6
+  TEST_WEEKS: 52
+variable_types:
+  WEEKLY_SALES:
+    type: string
+    required: true
+    description: File with the bottles of each customer, week by week. They are the answers.
+  OFFLINE_STORE:
+    type: string
+    required: true
+    description: Folder with the history of the features.
+  FEATURE_REPO:
+    type: string
+    required: true
+    description: Folder with the definitions of Feast.
+  FEATURE_SERVICE:
+    type: string
+    required: true
+    description: The list of features that our model needs.
+  MODEL_NAME:
+    type: string
+    required: true
+    description: Name of the model in the registry of MLflow, and of its rules in releases/.
+  HORIZON:
+    type: integer
+    min: 1
+    max: 45
+    required: true
+    description: How many weeks ahead we forecast.
+  YEARS_OF_HISTORY:
+    type: integer
+    min: 2
+    required: true
+    description: How many years the questions cover, with the one of the exam.
+  TEST_WEEKS:
+    type: integer
+    min: 52
+    required: true
+    description: How many weeks of questions we keep for the exam.
+
+blocks:
+- uuid: get_training_rows
+  type: data_loader
+  language: python
+  upstream_blocks: []
+- uuid: split_by_time
+  type: transformer
+  language: python
+  upstream_blocks: [get_training_rows]
+- uuid: get_training_set         # In our worker, with Feast and pandas 2
+  type: transformer
+  language: python
+  upstream_blocks: [split_by_time]
+  configuration:
+    python_worker: feast
+- uuid: evaluate_model
+  type: transformer
+  language: python
+  upstream_blocks: [get_training_set]
+- uuid: compare_with_baselines
+  type: transformer
+  language: python
+  upstream_blocks: [evaluate_model]
+- uuid: register_model
+  type: data_exporter
+  language: python
+  upstream_blocks: [get_training_set, compare_with_baselines]

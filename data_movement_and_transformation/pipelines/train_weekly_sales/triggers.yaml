@@ -1,0 +1,10 @@
+# Iowa publishes once a month, so more trainings would study the same data again. The new model has
+# to pass the rules of releases/weekly_sales.yaml before it takes the place of the old one.
+
+triggers:
+- name: every_month
+  description: Trains a new model the day 10 of each month, at 14:00 UTC.
+  schedule_type: time
+  schedule_interval: "0 14 10 * *"
+  start_time: 2026-01-01
+  status: inactive

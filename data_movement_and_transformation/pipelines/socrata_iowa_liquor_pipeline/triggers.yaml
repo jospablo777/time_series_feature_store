@@ -1,0 +1,17 @@
+# Our four pipelines work as one system. This trigger starts the first one every day, and each
+# pipeline starts the next one when it ends. A day without news takes seconds, because we only
+# download the years that changed.
+#
+# Triggers need the MageML server (uv run mage start .). They come switched off, so nothing runs in
+# your computer before you want it. When you are ready, change the four triggers to active.
+
+triggers:
+- name: every_day
+  description: Asks Iowa if there are new sales, every day at 13:00 UTC (7 in the morning in Iowa).
+  schedule_type: time
+  schedule_interval: "0 13 * * *"
+  start_time: 2026-01-01
+  status: inactive
+  settings:
+    # A run that is still downloading isn't disturbed by the next one
+    skip_if_previous_running: true

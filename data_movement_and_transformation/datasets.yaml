@@ -1,0 +1,14 @@
+# The tables that other people use. MageML shows them in its Datasets page, with their owner, their
+# columns and the pipelines behind them.
+
+datasets:
+- id: weekly_forecast
+  name: Weekly forecast
+  description: Bottles that each customer will buy of each type of liquor, in the next eight weeks.
+  owner: Forecasting team
+  pipeline: predict_weekly_sales
+  block: predict_sales
+  time_column: known_until
+  # Iowa publishes a month in the first days of the next one, so our sales can be 40 days old and
+  # everything is fine. After 45 days, something stopped working and MageML tells us.
+  max_age: 45d

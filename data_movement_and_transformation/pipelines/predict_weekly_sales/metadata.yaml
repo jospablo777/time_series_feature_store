@@ -1,0 +1,73 @@
+uuid: predict_weekly_sales
+name: predict_weekly_sales
+description: Asks the online store for the features of the next eight weeks, and our model for the bottles
+  that each customer will buy. It also compares the old forecasts with what happened.
+type: python
+tags: [4 prediction]
+
+variables:
+  WEEKLY_SALES: ../data/weekly_sales.parquet
+  OFFLINE_STORE: ../data/feature_store/offline
+  FEATURE_REPO: ../feature_store
+  MODEL_NAME: weekly_sales
+  HORIZON: 8
+  FORECASTS: ../data/forecasts
+variable_types:
+  WEEKLY_SALES:
+    type: string
+    required: true
+    description: File with the bottles of each customer, week by week. We compare our old forecasts with it.
+  OFFLINE_STORE:
+    type: string
+    required: true
+    description: Folder with the history of the features. It says which customers are buying.
+  FEATURE_REPO:
+    type: string
+    required: true
+    description: Folder with the definitions of Feast.
+  MODEL_NAME:
+    type: string
+    required: true
+    description: Name of the model in the registry of MLflow. We use its champion.
+  HORIZON:
+    type: integer
+    min: 1
+    max: 45
+    required: true
+    description: How many weeks ahead we forecast.
+  FORECASTS:
+    type: string
+    required: true
+    description: Folder for the forecasts, one file for each date of the sales.
+
+blocks:
+- uuid: get_champion
+  type: data_loader
+  language: python
+  upstream_blocks: []
+- uuid: check_feature_definitions
+  type: custom
+  language: python
+  upstream_blocks: [get_champion]
+- uuid: get_weeks_to_forecast      # The same block as in fill_feature_store
+  type: data_loader
+  language: python
+  upstream_blocks: []
+- uuid: get_online_features        # In our worker, with Feast and pandas 2
+  type: transformer
+  language: python
+  upstream_blocks: [get_weeks_to_forecast, get_champion]
+  configuration:
+    python_worker: feast
+- uuid: predict_sales
+  type: transformer
+  language: python
+  upstream_blocks: [get_online_features, get_champion, check_feature_definitions]
+- uuid: export_forecast
+  type: data_exporter
+  language: python
+  upstream_blocks: [predict_sales]
+- uuid: compare_with_reality
+  type: custom
+  language: python
+  upstream_blocks: [export_forecast]

@@ -1,0 +1,18 @@
+# What a new version of our model has to prove before it takes the place of the one in use. MageML
+# checks it after each training, with the metrics that we logged in MLflow.
+
+alias: champion       # the prediction pipeline always asks for the champion
+approval: automatic   # write manual here if you want to press the button yourself
+
+rules:
+  # Of each 100 bottles we miss 16 at most, and a new version can't be much worse than the champion
+  - metric: wape
+    max: 16
+    max_regression: 0.5
+    higher_is_better: false
+  # The model removes at least 10% of the error of our first guess. Otherwise it isn't worth it
+  - metric: improvement
+    min: 10
+  # The exam had questions of all the customers and the whole year
+  - metric: exam_rows
+    min: 20000

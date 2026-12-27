@@ -1,0 +1,8 @@
+triggers:
+- name: after_the_sales
+  description: Calculates the features when the sales are ready.
+  schedule_type: after_run
+  status: inactive
+  settings:
+    after_pipeline: socrata_iowa_liquor_pipeline
+    after_status: completed

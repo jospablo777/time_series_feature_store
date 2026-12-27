@@ -1,0 +1,8 @@
+triggers:
+- name: after_the_features
+  description: Forecasts the next weeks when both stores have the new features.
+  schedule_type: after_run
+  status: inactive
+  settings:
+    after_pipeline: fill_feature_store
+    after_status: completed
