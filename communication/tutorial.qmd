@@ -34,7 +34,7 @@ editor: source
 We presented the first version at the [Data Day](https://sg.com.mx/dataday/) of Monterrey, Mexico, on October 21, 2025. In [June 2026](https://dom.iowa.gov/news/2026-05-19/iowa-open-data-moving-google) the State of Iowa moved its data to another place, and our pipelines couldn't find it anymore. We could have changed only the address. We preferred to design the system again, with everything we learned from the first one:
 
 - It runs on [MageML](https://github.com/jospablo777/mage-ml), a modern platform based on Mage that works with the current versions of Python, Polars, and pandas. We maintain it, so don't take us for neutral judges.
-- It needs much less from your computer. In 2025, the road from the sales to the training set took 19 seconds, 7.6 GB of RAM, and 133 seconds of processor (adding up all its cores). Now it takes 10 seconds, 1.2 GB, and 14 seconds of processor. You will find the details in [What we gained](#what-we-gained).
+- It needs much less from your computer. In 2025, going from the sales to the training set took 19 seconds, 7.6 GB of RAM, and 133 seconds of processor (adding up all its cores). Now it takes 10 seconds, 1.2 GB, and 14 seconds of processor. You will find the details in [What we gained](#what-we-gained).
 - It goes further. The first version ended in a notebook. This one trains a model every month, decides if it is good enough to work, and leaves a new forecast when there are new sales.
 
 The first version is still there for you: [the code](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025) and [the slides](https://github.com/jospablo777/time_series_feature_store/blob/main/Feature_store_workshop-Data_Day_MTY_2025.pdf), in Spanish.
@@ -58,7 +58,7 @@ Don't worry if the drawing above has too many arrows. We will visit its parts on
 
 ### About the tools
 
-- [MageML](https://github.com/jospablo777/mage-ml) is our data orchestrator. It runs each step in order, tests the results, and remembers every run.
+- [MageML](https://github.com/jospablo777/mage-ml) is our data orchestrator. It runs each step in order, tests the results, and keeps a record of every run.
 - [Feast](https://feast.dev/) is our feature store. It keeps the definition of each feature, and it answers with its value of today, or with the one of any date in the past.
 - [DuckDB](https://duckdb.org/) does the heavy calculations. It reads our files directly with SQL, without a server.
 - [Polars](https://polars.io/) moves and checks the tables in our Python blocks.
@@ -89,7 +89,11 @@ uv run mage run . train_weekly_sales             # trains the model, and gives i
 uv run mage run . predict_weekly_sales           # forecasts the next eight weeks
 ```
 
-The first pipeline downloads 7 GB, so its time depends on your connection. With ours, of around 90 Mbps, it takes 12 minutes. If something interrupts it, run it again and it continues with the years that are missing. After that, everything is fast (the first training needs some seconds more):
+The first pipeline downloads 7 GB, so its time depends on your connection. With ours, of around 90 Mbps, it takes 12 minutes. If something interrupts it, run it again and it continues with the years that are missing.
+
+If 7 GB is too much for your Wi-Fi, add `--var FIRST_YEAR=2022` to the first command. It downloads the sales since 2022, a third of the total, and that's enough for the whole workshop. We tried it, and the model misses 13.7 of each 100 bottles. With all the years it misses 13.5.
+
+After the download, everything is fast (the first training needs some seconds more):
 
 | Pipeline | Time | RAM | What it leaves in the folder `data` |
 | --- | ---: | ---: | --- |
@@ -170,7 +174,7 @@ The store is worth it when the same feature has to be right in more than one pla
 
 ## How the project is organized
 
-Now that we know the pieces, let's see where they live. The repository has one folder for each responsibility:
+Now that we know the pieces, let's see where they are. The repository has one folder for each responsibility:
 
 ![The folders of the project.](img/diagrams/folders.svg)
 
@@ -179,12 +183,18 @@ Four decisions explain the rest of the design:
 1. The heavy work happens before Feast. DuckDB and Polars turn 35.5 million sales into three small tables, and Feast only receives those. That's why no pipeline needs more than 2 GB of RAM.
 2. The code of each feature exists only once. The training and the prediction ask the store for the same list of features, by its name.
 3. Nothing enters the stores without passing its tests. Our four pipelines have 67 of them, and if one fails, the pipeline stops there.
-4. A new model has to win its place. It takes an exam, and a file with rules says if it can replace the one that is working.
+4. A new model takes an exam first, and a file with rules says if it can replace the one that is working.
+
+You may have noticed that the model only appears at the end of the list. We counted the lines of our code, without comments and empty lines, and the model is the smallest box:
+
+![Where the code of our project is.](img/diagrams/code.svg)
+
+Sculley and others [said it in 2015](https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html): in a system with machine learning, the model is a small part, and what surrounds it is much bigger. In ours it takes 26 of the 2,020 lines. The other ones are there because we want to trust its numbers, and this tutorial is about them.
 
 ::: {.callout-note}
 ## How we show the code
 
-As in the previous tutorial, we show the path of the file before each code block. We leave out some docstrings and imports, so the code stays short. Click on the path to see the complete file, with its tests.
+As in the previous tutorial, we follow the convention of the book [*The Rust Programming Language*](https://doc.rust-lang.org/book/), where you find the path of the file before each code block. This way you can follow the structure of the project. We leave out some docstrings and imports, so the code stays short. Click on the path to see the complete file, with its tests.
 :::
 
 ## The sales
@@ -212,7 +222,7 @@ In the last year, 2,265 stores bought something, and half of them buy fewer than
 
 In August 2023, the company behind Maverik [bought Kum & Go](https://www.convenience.org/Media/Daily/2023/August/30/1-Maverik-Acquisition-of-Kum-Go_Ops), another chain of convenience stores. In our data, 72 stores of Iowa changed their name between July 2025 and January 2026. The last two rows of the table above are the same store, before and after October 2025.
 
-If we treat them as two customers, Kum & Go disappears one day, and Maverik is born with 72 stores and without a past. A model that learned from that would forecast nothing good for any of them. For us they are the same customer, and all its history goes under Maverik.
+If we treat them as two customers, Kum & Go disappears one day, and Maverik begins with 72 stores and without any history. A model that learned from that would forecast nothing good for any of them. For us they are the same customer, and all its history goes under Maverik.
 
 A change like this one doesn't give you an error. If you list the first and the last sale of each name, you will see one that ends when the other begins.
 :::
@@ -222,6 +232,12 @@ A change like this one doesn't give you an error. If you list the first and the 
 Before we calculate anything, let's look at the data. These are the weeks of the year for four types of liquor, compared with the average week of each one:
 
 ![Cream liqueurs sell almost the double before Christmas. Gin has its best weeks in the summer.](img/diagrams/season.svg)
+
+If this is your first time with MageML, the project has a small pipeline that looks at the same thing by month. It has three blocks (one in SQL, one with Polars, and one that writes the file), it takes a second, and you can break it without consequences:
+
+```bash
+uv run mage run . liquor_seasons
+```
 
 The season is so strong that an average of the last weeks will never be enough. At the end of November, that average has nothing about Christmas. So we have to give the model two more things, the sales of last year and a calendar.
 
@@ -233,7 +249,7 @@ Now we can build `fill_feature_store`, the pipeline that calculates the features
 
 ### The weeks where nothing happened
 
-The first block goes from 35 million sales to one row per customer, liquor, and week. It looks like a simple `GROUP BY`, and there is a trap in it. When a customer buys nothing during a week, the data has no row for that week, and an average of the rows skips it. Look at what happens with a small shop:
+The first block turns 35 million sales into one row per customer, liquor, and week. It looks like a simple `GROUP BY`, and there is a trap in it. When a customer buys nothing during a week, the data has no row for that week, and an average of the rows skips it. Look at what happens with a small shop:
 
 ![A database doesn't store what didn't happen.](img/diagrams/empty-weeks.svg)
 
@@ -254,7 +270,7 @@ Now the features. We look at the same sales through four windows, because each o
 
 ![The last week moves a lot, and the average of a year barely moves.](img/diagrams/windows.svg)
 
-The last week has the most recent news, and a lot of noise. The average of the year is calm, and it needs months to show a change. We don't have to choose one, because the model will learn how much to trust each of them.
+The last week has the most recent news, and a lot of noise. The average of the year moves little, and it needs months to show a change. We don't have to choose one, because the model will learn how much to trust each of them.
 
 In SQL, a window is one line. This is the complete block, without its comments at the beginning:
 
@@ -270,7 +286,7 @@ This block has no Python. MageML gives the query to DuckDB, keeps the result, an
 
 ### The day we know a week
 
-The most delicate line of the block above looks innocent: `(week + 7)::TIMESTAMP AS event_timestamp`. The features of the week of November 16 have the date of November 23, and this is the reason:
+The most delicate line of the block above is a short one: `(week + 7)::TIMESTAMP AS event_timestamp`. The features of the week of November 16 have the date of November 23, and this is the reason:
 
 ![A week is known when it ends.](img/diagrams/when-we-know.svg)
 
@@ -321,7 +337,9 @@ The block `export_features` writes the three groups of features in Parquet files
 
 ## Describing the features in Feast
 
-Feast needs to know what is in those files. We tell it with Python code, in the folder [`feature_store`](https://github.com/jospablo777/time_series_feature_store/tree/main/feature_store), and there are four things to define.
+Feast needs to know what is in those files. We tell it with Python code, in the folder [`feature_store`](https://github.com/jospablo777/time_series_feature_store/tree/main/feature_store), and there are four things to define: the entities, the sources, the feature views, and the list of features that a model uses. In our project they look like this:
+
+![What we define in Feast. The model asks for the list on the right, and the rest says where each feature comes from.](img/diagrams/definitions.svg)
 
 ### Entities and sources
 
@@ -387,7 +405,7 @@ And the worker is the same folder of our Feast definitions, with its own `pyproj
 ```{.toml file="feature_store/pyproject.toml" from="[tool.mageml.worker]"}
 ```
 
-Five of the 36 blocks of the project run in this worker. The other 31 work with pandas 3 and Polars 2.
+Five of the 36 blocks of our four pipelines run in this worker. The other 31 work with pandas 3 and Polars 2.
 
 ### Filling the store
 
@@ -413,24 +431,24 @@ And the last block, `compare_stores`, asks both stores for the same features and
 ```{.python file="data_movement_and_transformation/custom/compare_stores.py" from="# The online store always" to="summary.append"}
 ```
 
-Our model learns with one store and predicts with the other. If they disagree, the model works with numbers that it has never seen, and no error message will tell you. This problem has a name, *training-serving skew*, and here is where we would catch it. A test doesn't accept a single difference. In our last run it compared 13 features in 2,664 rows, and found none.
+Our model learns with one store and predicts with the other. If their values are different, the model works with numbers that it has never seen, and you won't see any error. This problem has a name, *training-serving skew*, and here is where we would catch it. With a single difference, a test fails. In our last run it compared 13 features in 2,664 rows, and found none.
 
 ## Traveling in time
 
 Congrats! The store is full, and now we can use it. To train a model we need examples, and each example is a question with its answer: on Monday, March 16, 2026, how many bottles of vodka will Hy-Vee buy in three weeks?
 
-The block `get_training_rows` writes those questions. It travels to one Monday of every four, during the last six years, and on each one it asks about the next eight weeks. In total there are 227,032 questions, and we already know the answers, because all those weeks are over.
+The block `get_training_rows` writes those questions. It takes one Monday of every four, during the last six years, and on each one it asks about the next eight weeks. In total there are 227,032 questions, and we already know the answers, because all those weeks are over.
 
 The interesting part is what we knew on the day of each question. That's what Feast does here:
 
-![For each question, Feast looks for the last photo until that day.](img/diagrams/point-in-time.svg)
+![For each question, Feast looks for the last value until that day.](img/diagrams/point-in-time.svg)
 
 This is called a *point-in-time join*, and for us it's the main reason to have a feature store. The code is short:
 
 ```{.python file="data_movement_and_transformation/transformers/get_training_set.py" from="store = FeatureStore" to="assert len(data)" notes="get_historical_features|assert len(data)"}
 ```
 1. `rows` has the questions, with the day of each one in the column `event_timestamp`. Feast adds one column per feature.
-2. When all the features of a question are too old, some of the offline stores of Feast leave the question out and say nothing. We check that they are all here.
+2. When all the features of a question are too old, some of the offline stores of Feast leave the question out, without any message. We check that they are all here.
 
 In 2025 we did this join in 14 pieces, one per year, because the complete one didn't fit in the RAM. Now it's a single call, and it takes around one second.
 
@@ -480,7 +498,7 @@ If a small shop buys one bottle and we said three, that's an error of 200%. The 
 
 ### The results
 
-An error alone doesn't say much, so the model has two rivals. The first one repeats what happened last week, and the second one is our first guess:
+An error alone doesn't say much, so we compare the model with two simple methods. The first one repeats what happened last week, and the second one is our first guess:
 
 ![Bottles missed for each 100, depending on how far ahead we look.](img/diagrams/errors.svg)
 
@@ -513,7 +531,7 @@ First, `get_champion` asks MLflow which version is working, and which list of fe
 
 ### The fingerprint
 
-Imagine that tomorrow somebody changes a 2 for an 8 in the formula of the first guess. It's a reasonable change, and nobody sees an error. The pipelines run, the stores agree with each other, and our model corrects a number that isn't the one it studied.
+Imagine that tomorrow somebody changes a 2 for an 8 in the formula of the first guess. It's a reasonable change, and nobody sees an error. The pipelines run, both stores have the same values, and our model corrects a number that isn't the one it studied.
 
 So when we train, we also save a description of the features with the model: their names, their types, their sources, and the code of their functions. Before each prediction, `check_feature_definitions` compares it with the one of today:
 
@@ -554,14 +572,14 @@ Feast keeps the definition of each feature, and its value on each date. It doesn
 | --- | --- | --- |
 | Features from 35.5 million sales, on a laptop | Blocks of DuckDB and Polars, before Feast | It only receives three small tables |
 | pandas 2 and pandas 3 in one project | A worker with its own packages and its limit of RAM | |
-| A catalog that tells the truth | It runs `feast apply` before each load, and tests that every feature has a description | The registry, with 23 features |
+| A catalog that is up to date | It runs `feast apply` before each load, and tests that every feature has a description | The registry, with 23 features |
 | Only good data in the online store | Tests in each block. If one fails, the pipeline stops before the load | `materialize`, that copies the last values |
 | The same numbers for training and for predicting | A block that compares both stores | One service for both moments, and on-demand views |
 | Training without a leak | The questions, with their dates | The point-in-time join |
 | Knowing if a feature changed | The fingerprint, saved with the model | The definitions, with the code of the functions |
 | A better model every month | Schedules, release rules, and the history of the runs | |
 
-MageML knows where our store is, because we wrote it in the `metadata.yaml` of the project:
+MageML finds our store, because we wrote its folder in the `metadata.yaml` of the project:
 
 ```{.yaml file="data_movement_and_transformation/metadata.yaml" from="# Where our Feast repository is"}
 ```
@@ -603,19 +621,19 @@ store.get_online_features(
 )
 ```
 
-The answer for one customer arrives in 4.2 milliseconds. `FeastClient` comes with MageML and it doesn't need pandas 2, because it only talks with the server. You can use it in any block, without the worker.
+The answer for one customer arrives in 4.2 milliseconds. `FeastClient` comes with MageML and it doesn't need pandas 2, because it only sends requests to the server. You can use it in any block, without the worker.
 
 #### Sales that arrive every minute
 
 If the stores sent us each sale when it happens, a streaming pipeline of MageML could update the features and push them to Feast. From the push until we could read the new value, we measured 3.8 milliseconds.
 
-#### A map from the raw file to the model
+#### One map for both tools
 
-Both tools speak [OpenLineage](https://openlineage.io/), a standard to say which data comes from where. We sent the events of both to the same server, and we got one page with the pipelines, the views, and the model. The map still has a hole in the middle: MageML and Feast give different names to our Parquet files, so there is no line between its two halves.
+Both tools can send events of [OpenLineage](https://openlineage.io/), a standard to say which data comes from where. We sent them to the same server, and we got one page with the blocks of our pipelines, the feature views, and the feature service. The map isn't complete yet: MageML and Feast give different names to our Parquet files, so there is no line between its two halves.
 
 #### A watch on each feature
 
-With `feast monitor`, Feast calculates how the values of each feature are distributed, and saves it. When a feature begins to look different, you will notice it before the model does. It took 0.6 seconds for our three tables, so it could be one more block.
+With `feast monitor`, Feast calculates how the values of each feature are distributed, and saves it. If a feature changes, you can see it that same day. The error of the forecast only shows it weeks later. It took 0.6 seconds for our three tables, so it could be one more block.
 
 #### Corrections of old data
 
@@ -666,7 +684,7 @@ The new numbers also include work that the old version didn't do, like the onlin
 
 Most of the difference comes from asking for less:
 
-- In 2025 we had 52 columns of zeros and ones, one per brand and type of liquor, to say who the customer was. LightGBM understands categories, so now they are two columns.
+- In 2025 we had 52 columns of zeros and ones, one per brand and type of liquor, to say who the customer was. LightGBM works with categories, so now they are two columns.
 - We had the calendar repeated for each customer. Now it is a small table with one row per week.
 - We calculated features that the model didn't use. For each group of features we ran the exam with it and without it, and the ones that didn't help are gone. For example, the Fourier terms of the season made the error a bit worse.
 - We had a table per month and another one per week. Now we only have the weeks, and you can add them up.
@@ -678,7 +696,7 @@ We also corrected things that no benchmark shows. The features had the date of t
 The best way to learn is to break things. These are some ideas, from easy to difficult:
 
 1. Ask your own questions. Open the notebook [point_in_time_join.ipynb](https://github.com/jospablo777/time_series_feature_store/blob/main/ml_dev_and_experimentation/notebooks/point_in_time_join.ipynb), choose another customer, and ask Feast what we knew about it on your last birthday.
-2. Make the prediction stop. In [`feature_views.py`](https://github.com/jospablo777/time_series_feature_store/blob/main/feature_store/feature_views.py), change one of the numbers of `first_guess`, and run `fill_feature_store` and `predict_weekly_sales`. The second one should refuse to work. Read its message, and leave the number as it was.
+2. Make the prediction stop. In [`feature_views.py`](https://github.com/jospablo777/time_series_feature_store/blob/main/feature_store/feature_views.py), change one of the numbers of `first_guess`, and run `fill_feature_store` and `predict_weekly_sales`. The second one should stop. Read its message, and leave the number as it was.
 3. Add a feature. Calculate the average of 26 weeks in `compute_sales_history.sql`, describe it in the view `sales_history`, and create the service `weekly_sales_v2` with it. Then train with it, and let the rules decide if it is worth it:
 
     ```bash
@@ -689,13 +707,13 @@ The best way to learn is to break things. These are some ideas, from easy to dif
 
     We tried it, and the error went from 13.55 to 13.59, so this feature adds nothing. The rules accept the new model anyway, because they allow a small difference. With `uv run mage release-rollback . weekly_sales` the previous one comes back, and the next prediction asks for `v1` again.
 
-4. Say how sure you are. Our model gives one number, and the person who buys the bottles would like an interval. The notebook [skforecast_forecast.ipynb](https://github.com/jospablo777/time_series_feature_store/blob/main/ml_dev_and_experimentation/notebooks/skforecast_forecast.ipynb) shows how to calculate one, and how to check if it keeps its promise.
+4. Say how sure you are. Our model gives one number, and the person who buys the bottles would like an interval. The notebook [skforecast_forecast.ipynb](https://github.com/jospablo777/time_series_feature_store/blob/main/ml_dev_and_experimentation/notebooks/skforecast_forecast.ipynb) shows how to calculate one, and how to count the sales that fall inside.
 
 ## If something fails
 
 - `Python worker "feast" is not prepared`: run `uv run mage workers prepare -p .`. It installs the environment of the folder `feature_store`, and you only need it once.
 - `Run fill_feature_store again` in the prediction: the online store is older than your sales. Do what the message says.
-- `The features changed since we trained the model`: somebody changed a definition. Run `train_weekly_sales`, and the next forecast will use a model that knows the new one.
+- `The features changed since we trained the model`: somebody changed a definition. Run `train_weekly_sales`, and the next forecast will use a model trained with the new one.
 - The first download stops: run the same command again. It keeps the years that are complete.
 - You want to start from zero: delete the folder `data/feature_store` and run `fill_feature_store`. The pipelines create everything again. The versions of the model are in `mlflow.db`, inside of `data_movement_and_transformation`.
 
@@ -704,15 +722,16 @@ The best way to learn is to break things. These are some ideas, from easy to dif
 - We tested it on macOS, and the first version also ran on Ubuntu 24.04. We haven't tried it on Windows.
 - The group "Other" has almost a thousand stores without a brand in our list. Its forecast is useful for the warehouse, and it doesn't say anything about a single store.
 - The model doesn't know about new products, promotions, or a strike of truck drivers. If something like that comes, call a person.
-- Feature stores come from problems like fraud and recommendations, where each row is an event. Using one for forecasting is less common, and some people don't agree with it. The point-in-time join convinced us.
+- Feature stores aren't traditionally used for forecasting, so this use case could be controversial. Feast has it [in its list of use cases](https://docs.feast.dev/getting-started/use-cases), with an example about demand, and the point-in-time join convinced us.
 
 ## To read more
 
 - [The documentation of Feast](https://docs.feast.dev/), especially its pages about [point-in-time joins](https://docs.feast.dev/getting-started/concepts/point-in-time-joins) and [on-demand feature views](https://docs.feast.dev/reference/beta-on-demand-feature-view).
 - [Building a data pipeline with MageML, Polars, and DuckDB](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html), our tutorial about the first pipeline.
-- [Hidden Technical Debt in Machine Learning Systems](https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html), by Sculley and others (2015). It explains why the model is the smallest box of the drawing.
+- [Hidden Technical Debt in Machine Learning Systems](https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html), by Sculley and others (2015). The model of our project is the smallest box for the same reasons.
 - [Forecasting: Principles and Practice](https://otexts.com/fpp3/), by Hyndman and Athanasopoulos. It is free, and its chapter about [the errors of a forecast](https://otexts.com/fpp3/toolbox.html#sec-accuracy) is very clear.
 - [Fundamentals of Data Engineering](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/), by Reis and Housley (2022).
+- [The Rust Programming Language](https://doc.rust-lang.org/book/), by Klabnik, Nichols, and Krycho. We took from this book the way we show the code.
 
 ## Citation and thanks
 
