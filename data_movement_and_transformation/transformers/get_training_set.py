@@ -33,6 +33,10 @@ def join_features(rows, *args, **kwargs):
     service = store.get_feature_service(kwargs["FEATURE_SERVICE"])
     data = store.get_historical_features(entity_df=rows, features=service).to_df()
 
+    # If all the features of a question are older than their ttl, some offline stores of Feast leave
+    # the question out and say nothing.
+    assert len(data) == len(rows), f"Feast lost {len(rows) - len(data):,} questions"
+
     # Feast doesn't promise an order. Our model takes samples of the rows by their position, so with
     # another order we would get another model.
     data = data.sort_values(
