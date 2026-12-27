@@ -1,0 +1,4 @@
+size,questions,bottles
+fewer than 50,0.4447,0.0037
+"50 to 1,000",0.3874,0.0702
+"more than 1,000",0.1679,0.9261

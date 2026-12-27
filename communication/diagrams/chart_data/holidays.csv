@@ -1,0 +1,131 @@
+holiday,day,level
+Christmas Day,2012-12-25,0.0000
+Christmas Day,2013-12-25,0.0000
+Christmas Day,2014-12-25,0.0000
+Christmas Day,2017-12-25,0.0000
+Christmas Day,2018-12-25,0.0000
+Christmas Day,2019-12-25,0.0000
+Christmas Day,2020-12-25,0.0000
+Christmas Day,2023-12-25,0.0000
+Christmas Day,2024-12-25,0.0000
+Christmas Day,2025-12-25,0.0040
+Independence Day,2012-07-04,0.0000
+Independence Day,2013-07-04,1.0318
+Independence Day,2016-07-04,0.0000
+Independence Day,2017-07-04,0.9689
+Independence Day,2018-07-04,0.0000
+Independence Day,2019-07-04,0.0771
+Independence Day,2022-07-04,0.0152
+Independence Day,2023-07-04,0.0002
+Independence Day,2024-07-04,0.6848
+Independence Day,2025-07-04,0.0000
+Juneteenth National Independence Day,2023-06-19,0.9889
+Juneteenth National Independence Day,2024-06-19,0.8974
+Juneteenth National Independence Day,2025-06-19,0.8299
+Juneteenth National Independence Day,2026-06-19,1.0560
+Labor Day,2012-09-03,0.0000
+Labor Day,2013-09-02,0.0000
+Labor Day,2014-09-01,0.0000
+Labor Day,2015-09-07,0.0000
+Labor Day,2016-09-05,0.0000
+Labor Day,2017-09-04,0.0001
+Labor Day,2018-09-03,0.0000
+Labor Day,2019-09-02,0.0000
+Labor Day,2020-09-07,0.0000
+Labor Day,2021-09-06,0.0126
+Labor Day,2022-09-05,0.0005
+Labor Day,2023-09-04,0.0083
+Labor Day,2024-09-02,0.2500
+Labor Day,2025-09-01,0.0060
+Labor Day,2026-09-07,0.0166
+Lincoln's Birthday,2013-02-12,0.9836
+Lincoln's Birthday,2014-02-12,1.0685
+Lincoln's Birthday,2015-02-12,0.9508
+Lincoln's Birthday,2018-02-12,0.9321
+Lincoln's Birthday,2019-02-12,0.9832
+Lincoln's Birthday,2020-02-12,1.1122
+Lincoln's Birthday,2021-02-12,0.9338
+Lincoln's Birthday,2024-02-12,1.0950
+Lincoln's Birthday,2025-02-12,0.9189
+Lincoln's Birthday,2026-02-12,1.0479
+Martin Luther King Jr. Day,2012-01-16,0.9556
+Martin Luther King Jr. Day,2013-01-21,0.9304
+Martin Luther King Jr. Day,2014-01-20,0.9700
+Martin Luther King Jr. Day,2015-01-19,0.0000
+Martin Luther King Jr. Day,2016-01-18,0.0000
+Martin Luther King Jr. Day,2017-01-16,0.4326
+Martin Luther King Jr. Day,2018-01-15,1.0421
+Martin Luther King Jr. Day,2019-01-21,0.0000
+Martin Luther King Jr. Day,2020-01-20,0.9591
+Martin Luther King Jr. Day,2021-01-18,1.0089
+Martin Luther King Jr. Day,2022-01-17,0.8245
+Martin Luther King Jr. Day,2023-01-16,0.9539
+Martin Luther King Jr. Day,2024-01-15,0.9789
+Martin Luther King Jr. Day,2025-01-20,0.7584
+Martin Luther King Jr. Day,2026-01-19,0.7918
+Memorial Day,2012-05-28,0.0000
+Memorial Day,2013-05-27,0.0000
+Memorial Day,2014-05-26,0.0000
+Memorial Day,2015-05-25,0.0000
+Memorial Day,2016-05-30,0.0000
+Memorial Day,2017-05-29,0.0001
+Memorial Day,2018-05-28,0.0000
+Memorial Day,2019-05-27,0.0000
+Memorial Day,2020-05-25,0.0000
+Memorial Day,2021-05-31,0.0077
+Memorial Day,2022-05-30,0.0027
+Memorial Day,2023-05-29,0.0114
+Memorial Day,2024-05-27,0.5404
+Memorial Day,2025-05-26,0.0186
+Memorial Day,2026-05-25,0.0000
+New Year's Day,2013-01-01,0.0000
+New Year's Day,2014-01-01,0.0000
+New Year's Day,2015-01-01,0.0000
+New Year's Day,2018-01-01,0.0000
+New Year's Day,2019-01-01,0.0000
+New Year's Day,2020-01-01,0.0000
+New Year's Day,2021-01-01,0.0000
+New Year's Day,2024-01-01,0.0040
+New Year's Day,2025-01-01,0.0075
+New Year's Day,2026-01-01,0.0011
+Thanksgiving Day,2012-11-22,0.0000
+Thanksgiving Day,2013-11-28,0.0000
+Thanksgiving Day,2014-11-27,0.0000
+Thanksgiving Day,2015-11-26,0.0000
+Thanksgiving Day,2016-11-24,0.0000
+Thanksgiving Day,2017-11-23,0.0000
+Thanksgiving Day,2018-11-22,0.0000
+Thanksgiving Day,2019-11-28,0.0000
+Thanksgiving Day,2020-11-26,0.0000
+Thanksgiving Day,2021-11-25,0.0006
+Thanksgiving Day,2022-11-24,0.0719
+Thanksgiving Day,2023-11-23,0.0699
+Thanksgiving Day,2024-11-28,0.0000
+Thanksgiving Day,2025-11-27,0.0026
+Thanksgiving Day,2026-11-26,0.7324
+Veterans Day,2013-11-11,0.9022
+Veterans Day,2014-11-11,0.0000
+Veterans Day,2015-11-11,0.8828
+Veterans Day,2016-11-11,1.0693
+Veterans Day,2019-11-11,0.9610
+Veterans Day,2020-11-11,0.9073
+Veterans Day,2021-11-11,0.8321
+Veterans Day,2022-11-11,0.9806
+Veterans Day,2024-11-11,1.0103
+Veterans Day,2025-11-11,0.9414
+Veterans Day,2026-11-11,0.9623
+Washington's Birthday,2012-02-20,1.0744
+Washington's Birthday,2013-02-18,0.9923
+Washington's Birthday,2014-02-17,0.8857
+Washington's Birthday,2015-02-16,0.9024
+Washington's Birthday,2016-02-15,0.9154
+Washington's Birthday,2017-02-20,0.9913
+Washington's Birthday,2018-02-19,0.8793
+Washington's Birthday,2019-02-18,0.9670
+Washington's Birthday,2020-02-17,0.8970
+Washington's Birthday,2021-02-15,0.9809
+Washington's Birthday,2022-02-21,1.0371
+Washington's Birthday,2023-02-20,0.9275
+Washington's Birthday,2024-02-19,1.1933
+Washington's Birthday,2025-02-17,0.9136
+Washington's Birthday,2026-02-16,0.8422
