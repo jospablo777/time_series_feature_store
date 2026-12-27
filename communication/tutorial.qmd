@@ -34,7 +34,7 @@ editor: source
 We presented the first version at the [Data Day](https://sg.com.mx/dataday/) of Monterrey, Mexico, on October 21, 2025. In [June 2026](https://dom.iowa.gov/news/2026-05-19/iowa-open-data-moving-google) the State of Iowa moved its data to another place, and our pipelines couldn't find it anymore. We could have changed only the address. We preferred to design the system again, with everything we learned from the first one:
 
 - It runs on [MageML](https://github.com/jospablo777/mage-ml), a modern platform based on Mage that works with the current versions of Python, Polars, and pandas. We maintain it, so don't take us for neutral judges.
-- It needs much less from your computer. In 2025, going from the sales to the training set took 19 seconds, 7.6 GB of RAM, and 133 seconds of processor (adding up all its cores). Now it takes 10 seconds, 1.2 GB, and 14 seconds of processor. You will find the details in [What we gained](#what-we-gained).
+- It needs much less from your computer. In 2025, going from the sales to the training set took 19.5 seconds, 7.5 GB of RAM, and 132 seconds of processor (adding up all its cores). Now it takes 11 seconds, 1.2 GB, and 15 seconds of processor. You will find the details in [What we gained](#what-we-gained).
 - It goes further. The first version ended in a notebook. This one trains a model every month, decides if it is good enough to work, and leaves a new forecast when there are new sales.
 
 The first version is still there for you: [the code](https://github.com/jospablo777/time_series_feature_store/tree/data-day-2025) and [the slides](https://github.com/jospablo777/time_series_feature_store/blob/main/Feature_store_workshop-Data_Day_MTY_2025.pdf), in Spanish.
@@ -93,13 +93,13 @@ The first pipeline downloads 7 GB, so its time depends on your connection. With 
 
 If 7 GB is too much for your Wi-Fi, add `--var FIRST_YEAR=2022` to the first command. It downloads the sales since 2022, a third of the total, and that's enough for the whole workshop. We tried it, and the model misses 13.7 of each 100 bottles. With all the years it misses 13.5.
 
-After the download, everything is fast (the first training needs some seconds more):
+After the download, everything is fast (the first training needs around 20 seconds more):
 
 | Pipeline | Time | RAM | What it leaves in the folder `data` |
 | --- | ---: | ---: | --- |
-| `socrata_iowa_liquor_pipeline` | 20 s, plus the download | 1.4 GB | 35.5 million sales, one file per month |
-| `fill_feature_store` | 7 s | 1.1 GB | the feature store, and the sales per week |
-| `train_weekly_sales` | 20 s | 1.6 GB | a new version of the model, in MLflow |
+| `socrata_iowa_liquor_pipeline` | 20 s, plus the download | 1.5 GB | 35.5 million sales, one file per month |
+| `fill_feature_store` | 8 s | 1.0 GB | the feature store, and the sales per week |
+| `train_weekly_sales` | 20 s | 1.5 GB | a new version of the model, in MLflow |
 | `predict_weekly_sales` | 5 s | 0.7 GB | the forecast of the next eight weeks |
 
 : {tbl-colwidths="[34,25,9,32]"}
@@ -621,11 +621,11 @@ store.get_online_features(
 )
 ```
 
-The answer for one customer arrives in 4.2 milliseconds. `FeastClient` comes with MageML and it doesn't need pandas 2, because it only sends requests to the server. You can use it in any block, without the worker.
+The answer for one customer arrives in 4.6 milliseconds. `FeastClient` comes with MageML and it doesn't need pandas 2, because it only sends requests to the server. You can use it in any block, without the worker.
 
 #### Sales that arrive every minute
 
-If the stores sent us each sale when it happens, a streaming pipeline of MageML could update the features and push them to Feast. From the push until we could read the new value, we measured 3.8 milliseconds.
+If the stores sent us each sale when it happens, a streaming pipeline of MageML could update the features and push them to Feast. From the push until we could read the new value, we measured 4.1 milliseconds ([this is the script](https://github.com/jospablo777/time_series_feature_store/blob/main/benchmarks/server.py), with the push source that you would need).
 
 #### One map for both tools
 
@@ -633,7 +633,7 @@ Both tools can send events of [OpenLineage](https://openlineage.io/), a standard
 
 #### A watch on each feature
 
-With `feast monitor`, Feast calculates how the values of each feature are distributed, and saves it. If a feature changes, you can see it that same day. The error of the forecast only shows it weeks later. It took 0.6 seconds for our three tables, so it could be one more block.
+With `feast monitor`, Feast calculates how the values of each feature are distributed, and saves it. If a feature changes, you can see it that same day. The error of the forecast only shows it weeks later. It takes 2 seconds for our three tables, so it could be one more block.
 
 #### Corrections of old data
 
@@ -674,10 +674,10 @@ When you design something for the second time, you should be able to say what is
 
 | From the sales to the training set | October 2025 | Today |
 | --- | ---: | ---: |
-| Time | 19.2 s | 10.0 s |
-| Time of the processor | 132.9 s | 14.0 s |
-| Peak of RAM | 7.6 GB | 1.2 GB |
-| Rows and columns of the training set | 281,106 × 76 | 227,032 × 28 |
+| Time | 19.5 s | 11.1 s |
+| Time of the processor | 132.3 s | 14.6 s |
+| Peak of RAM | 7.5 GB | 1.2 GB |
+| Rows and columns of the training set | 281,106 × 76 | 227,032 × 27 |
 | Files of the offline store | 22 MB | 8.8 MB |
 
 The new numbers also include work that the old version didn't do, like the online store, the comparison of both stores, and the tests. The script and the details are in the folder [`benchmarks`](https://github.com/jospablo777/time_series_feature_store/tree/main/benchmarks).
@@ -689,7 +689,7 @@ Most of the difference comes from asking for less:
 - We calculated features that the model didn't use. For each group of features we ran the exam with it and without it, and the ones that didn't help are gone. For example, the Fourier terms of the season made the error a bit worse.
 - We had a table per month and another one per week. Now we only have the weeks, and you can add them up.
 
-We also corrected things that no benchmark shows. The features had the date of the first day of their week, as we saw. In a week without sales, the price of the bottles was zero. The holidays included days on which our customers order as usual. If you find something like that in your old projects, don't be too hard on yourself. We learned all of this by having done it wrong first.
+We also corrected things that no benchmark shows. The features had the date of the first day of their week, as we saw. In a week without sales, the price of the bottles was zero. The holidays included days on which our customers order as usual. And single malt scotch wasn't a whisky for us, while the crème de menthe, which [has no cream](https://en.wikipedia.org/wiki/Cr%C3%A8me_liqueur), was with the cream liqueurs. If you find something like that in your old projects, don't be too hard on yourself. We learned all of this by having done it wrong first.
 
 ## Your turn
 

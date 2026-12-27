@@ -15,10 +15,10 @@ def number(c, x, y, text, color="ink", ink="page"):
 @diagram(
     "system", 1200, 690, "Our system in one picture",
     "The Iowa Data Hub publishes the sales. MageML runs four pipelines, one after the other. The "
-    "first one, ingestion, leaves 35.5 million sales in Parquet files: 20 seconds and 1.4 GB of RAM. "
-    "The second one, features, takes 7 seconds and 1.1 GB, and fills the feature store, Feast, with "
+    "first one, ingestion, leaves 35.5 million sales in Parquet files: 20 seconds and 1.5 GB of RAM. "
+    "The second one, features, takes 8 seconds and 1.0 GB, and fills the feature store, Feast, with "
     "three parts: the catalog, the offline store with the history and the online store with today. "
-    "The third one, training, reads the offline store: 20 seconds and 1.6 GB. The fourth one, "
+    "The third one, training, reads the offline store: 20 seconds and 1.5 GB. The fourth one, "
     "prediction, reads the online store: 5 seconds and 0.7 GB. The result is a forecast of 8 weeks "
     "for 333 series, and Purchasing decides what to buy.",
 )
@@ -48,13 +48,13 @@ def system(c, focus=None):
         c.icon("cloud-down", 82, 159, 58, line=1.5)
         c.lines(82, 223, ["Iowa", "Data Hub"], 20, 1.15, weight=650)
         c.arrow((157, 186), (200, 186), line=3.5)
-        pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "20 s, 1.4 GB of RAM"])
+        pipeline(206, 88, "coral", "1", "Ingestion", ["python", "polars"], ["35.5 million sales", "20 s, 1.5 GB of RAM"])
     with out_of("sales", "features"):
         c.arrow((324, 290), (324, 376), color="on panel arrow", line=3.5)
         c.logo("apacheparquet", 353, 333, 32, "on panel")
         c.text(379, 339, "Parquet", 18, 600, "on panel", "start")
     with out_of("features"):
-        pipeline(206, 382, "blue", "2", "Features", ["duckdb", "polars"], ["23 features", "7 s, 1.1 GB of RAM"])
+        pipeline(206, 382, "blue", "2", "Features", ["duckdb", "polars"], ["23 features", "8 s, 1.0 GB of RAM"])
         c.arrow((446, 500), (483, 500), color="on panel arrow", line=3.5)
 
     with out_of("store"):
@@ -74,7 +74,7 @@ def system(c, focus=None):
 
     with out_of("training"):
         c.arrow((715, 206), (752, 206), color="on panel arrow", line=3.5)
-        pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "20 s, 1.6 GB of RAM"])
+        pipeline(758, 88, "lavender", "3", "Training", ["python", "mlflow"], ["227,032 questions", "20 s, 1.5 GB of RAM"])
     with out_of("training", "prediction"):
         c.arrow((876, 290), (876, 376), color="on panel arrow", line=3.5)
         c.icon("trophy", 906, 333, 32, "on panel", line=1.7)
@@ -101,8 +101,8 @@ def system(c, focus=None):
 @diagram(
     "two-questions", 960, 440, "Two questions, two stores",
     "Training asks about the past: what did we know about Fareway on December 22, 2025? The offline "
-    "store keeps the values of each Monday and answers 652.7 bottles per week, in 51 milliseconds. "
-    "Prediction asks about today, and the online store only keeps the last value: 578.0, in 1.3 "
+    "store keeps the values of each Monday and answers 652.7 bottles per week, in 55 milliseconds. "
+    "Prediction asks about today, and the online store only keeps the last value: 578.0, in 1.4 "
     "milliseconds.",
 )
 def two_questions(c):
@@ -120,7 +120,7 @@ def two_questions(c):
     panel(
         10, "lavender", "Training asks about the past",
         ["What did we know about Fareway", "on December 22, 2025?"],
-        "Offline store", "the value of each Monday, in Parquet", "51 ms",
+        "Offline store", "the value of each Monday, in Parquet", "55 ms",
     )
     mondays = [("Dec 8", ""), ("Dec 15", ""), ("Dec 22", "652.7"), ("Dec 29", ""), ("Jan 5", "")]
     for place, (day, value) in enumerate(mondays):
@@ -139,7 +139,7 @@ def two_questions(c):
     panel(
         488, "yellow", "Prediction asks about today",
         ["What do we know about", "Fareway today?"],
-        "Online store", "only the last value, in SQLite", "1.3 ms",
+        "Online store", "only the last value, in SQLite", "1.4 ms",
     )
     c.box(594, 158, 250, 172, "yellow", radius=14)
     c.icon("bolt", 640, 244, 58, "on color", line=1.6)
@@ -562,7 +562,7 @@ def mageml_feast(c):
         ("m", "arrows-diff", "Compares both stores", "13 features in 2,664 rows, and 0 differences"),
         ("f", "history", "Joins each question with its date", "227,032 questions, with what we knew that day"),
         ("m", "school", "Trains, and saves the fingerprint", "The release rules decide if the model can work"),
-        ("f", "message-question", "Answers with the values of today", "1.3 ms per customer, with the same formula"),
+        ("f", "message-question", "Answers with the values of today", "1.4 ms per customer, with the same formula"),
         ("m", "clipboard-check", "Compares with the reality", "Weeks later, we see how many bottles we missed"),
     ]
     top, step = 86, 82
@@ -584,17 +584,17 @@ def mageml_feast(c):
 @diagram(
     "opportunities", 960, 610, "Where this system can grow",
     "In the center, what we have today: a forecast each month, 8 weeks ahead. Around it, six ideas. "
-    "Answers for an app, with feast serve: 4.2 milliseconds per customer. Sales that arrive every "
-    "minute, with a stream and push: 3.8 milliseconds. One map for both tools, with OpenLineage: the "
-    "blocks, the views and the service. A watch over each feature, with feast monitor: 0.6 seconds. Corrections of old "
+    "Answers for an app, with feast serve: 4.6 milliseconds per customer. Sales that arrive every "
+    "minute, with a stream and push: 4.1 milliseconds. One map for both tools, with OpenLineage: the "
+    "blocks, the views and the service. A watch over each feature, with feast monitor: 2 seconds. Corrections of old "
     "data, with a second date. Bigger stores, changing one file.",
 )
 def opportunities(c):
     ideas = [
-        (10, 10, "coral", "device-laptop", "Answers for an app", "4.2 ms", ["feast serve gives the features to", "an application, one by one"]),
-        (330, 10, "blue", "broadcast", "Sales every minute", "3.8 ms", ["a stream of MageML pushes each", "sale to the online store"]),
+        (10, 10, "coral", "device-laptop", "Answers for an app", "4.6 ms", ["feast serve gives the features to", "an application, one by one"]),
+        (330, 10, "blue", "broadcast", "Sales every minute", "4.1 ms", ["a stream of MageML pushes each", "sale to the online store"]),
         (650, 10, "lavender", "map-2", "One map for both tools", "1 page", ["the blocks, the views and the", "service, with OpenLineage"]),
-        (10, 416, "yellow", "gauge", "A watch on each feature", "0.6 s", ["feast monitor counts how the", "values are distributed"]),
+        (10, 416, "yellow", "gauge", "A watch on each feature", "2 s", ["feast monitor counts how the", "values are distributed"]),
         (330, 416, "lime", "history", "Corrections of old data", "2 dates", ["when it happened, and when", "we wrote it"]),
         (650, 416, "coral", "database", "Bigger stores", "1 file", ["feature_store.yaml changes, and", "the definitions stay"]),
     ]

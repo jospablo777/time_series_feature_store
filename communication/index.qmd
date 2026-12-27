@@ -39,21 +39,21 @@ From the sales to the training set, on the same laptop:
 ::: {.numbers}
 <div>
 
-~~7.6~~ 1.2 GB
+~~7.5~~ 1.2 GB
 
 of RAM, at the peak
 
 </div>
 <div>
 
-~~19.2~~ 10.0 s
+~~19.5~~ 11.1 s
 
 from the beginning to the end
 
 </div>
 <div>
 
-~~133~~ 14 s
+~~132~~ 15 s
 
 of processor, adding up its cores
 
@@ -366,7 +366,7 @@ Mezcal and tequila sell best in the spring, and gin in the summer. An average of
 - it only asks for the years that are new or have changed
 - it stops if one of its 32 tests fails
 - it writes one Parquet file per month
-- 35.5 million rows, with 1.4 GB of RAM
+- 35.5 million rows, with 1.5 GB of RAM
 
 We explain it block by block in our [previous tutorial](https://jospablo777.github.io/mage_duckdb_pipeline/data_pipeline_mage.html).
 
@@ -400,7 +400,7 @@ We turn 35 million sales into three small tables, before anybody needs Feast.
 ![](img/diagrams/map-features.svg)
 :::
 
-## One pipeline, twelve blocks, seven seconds {.part-4 .tall}
+## One pipeline, twelve blocks, eight seconds {.part-4 .tall}
 
 ![](img/diagrams/dag-features.svg)
 
@@ -609,7 +609,7 @@ With other problems you can take some random rows for the exam. With time series
 
 ![](img/diagrams/sizes.svg)
 
-One bottle and a forecast of three is an error of 200%, and it would hide what happens with Hy-Vee. So we ask how many bottles we miss for each 100:
+One bottle and a forecast of three is an error of 200%. The average of errors like that would hide what happens with Hy-Vee, so we ask how many bottles we miss for each 100:
 
 ```{.python file="data_movement_and_transformation/utils/forecaster.py" from="def wape" to="return" docstrings="no" name="no"}
 ```
@@ -737,21 +737,21 @@ store.get_online_features(
 ::: {.numbers}
 <div>
 
-4.2 ms
+4.6 ms
 
 for the answer about one customer
 
 </div>
 <div>
 
-3.8 ms
+4.1 ms
 
 from pushing a new value to reading it
 
 </div>
 <div>
 
-0.6 s
+2 s
 
 to look at the distribution of all the features
 

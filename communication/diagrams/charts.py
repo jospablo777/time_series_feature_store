@@ -296,9 +296,9 @@ def leak(c):
 
 @diagram(
     "before-after", 960, 446, "The version of 2025 and this one",
-    "Six pairs of bars. Loading five years of sales took 79 seconds, 120 seconds of CPU and 36.1 GB "
-    "of RAM in 2025, and now it takes 8 seconds, 46 of CPU and 1.1 GB. Going from the sales to the "
-    "training set took 19 seconds, 133 of CPU and 7.6 GB, and now it takes 10 seconds, 14 of CPU and "
+    "Six pairs of bars. Loading five years of sales took 79.1 seconds, 120 seconds of CPU and 36.1 GB "
+    "of RAM in 2025, and now it takes 7.5 seconds, 46 of CPU and 1.1 GB. Going from the sales to the "
+    "training set took 19.5 seconds, 132 of CPU and 7.5 GB, and now it takes 11.1 seconds, 15 of CPU and "
     "1.2 GB.",
 )
 def before_after(c):
@@ -308,7 +308,7 @@ def before_after(c):
         c.box(x, 46, 16, 16, color, radius=4)
         c.text(x + 24, 60, name, 15, 600, align="start")
     jobs = [("five_years", "Load five years of sales"), ("training_set", "From the sales to the training set")]
-    metrics = [("seconds", "Time", "s", 0), ("cpu_seconds", "Work of the CPU", "s", 0), ("memory_gb", "RAM", "GB", 1)]
+    metrics = [("seconds", "Time", "s", 1), ("cpu_seconds", "Work of the CPU", "s", 0), ("memory_gb", "RAM", "GB", 1)]
     for column, (key, title, unit, digits) in enumerate(metrics):
         left = 14 + column * 318
         c.box(left, 82, 296, 352, "card", radius=14)

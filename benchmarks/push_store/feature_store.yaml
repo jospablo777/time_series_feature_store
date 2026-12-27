@@ -1,0 +1,10 @@
+# A store with a single feature, to measure how long a new value needs until we can read it
+project: push_example
+provider: local
+registry: registry.db
+offline_store:
+  type: duckdb
+online_store:
+  type: sqlite
+  path: online.db
+entity_key_serialization_version: 3

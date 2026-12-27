@@ -1,7 +1,8 @@
 """
 Runs a command and tells you how much time, CPU, RAM and disk it used.
 
-    uv run python benchmarks/measure.py run.json -- uv run mage run . my_pipeline
+    cd data_movement_and_transformation
+    uv run python ../benchmarks/measure.py run.json -- mage run . fill_feature_store
 
 Mage starts other processes to run the blocks, and the RAM of a pipeline is the RAM of all of them.
 So, every 50 ms, we add up the memory of the command and of every process that comes from it.
@@ -132,7 +133,7 @@ def measure(command, **options):
 
 if __name__ == "__main__":
     if len(sys.argv) < 4 or sys.argv[2] != "--":
-        sys.exit("Usage: python benchmarks/measure.py <output.json> -- <command>")
+        sys.exit("Usage: python measure.py <output.json> -- <command>")
     result = measure(sys.argv[3:])
     Path(sys.argv[1]).write_text(json.dumps(result))
     print("\n".join(text for _, text in result["lines"]))

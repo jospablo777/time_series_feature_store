@@ -16,8 +16,8 @@ def load_training_rows(*args, **kwargs):
     Each row is a question like this one: on Monday, March 2, how many bottles of vodka will Hy-Vee
     buy in three weeks? The features come later. First we need to know what we ask, and when.
 
-    We travel to one Monday of every four. The Mondays in between ask almost the same, and they would
-    make the training four times longer.
+    We take one Monday of every four. The Mondays in between ask almost the same, and they would make
+    the training four times longer.
 
     New variables:
         event_timestamp (Datetime): the day of the question. Feast will give us what we knew that day.

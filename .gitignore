@@ -261,3 +261,11 @@ data/
 # MLflow: the runs (mlflow.db, already out because of *.db) and the models
 mlruns/
 mlartifacts/
+
+# -------------------------
+# GitHub Pages publishes docs/, and the slides need the folder dist of Reveal.js
+!docs/site_libs/**/dist/
+
+# -------------------------
+# The copy of the project that the benchmark uses
+benchmarks/work/

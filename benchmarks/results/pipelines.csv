@@ -1,0 +1,13 @@
+pipeline,run,seconds,cpu_seconds,cores,peak_memory_mb,disk_written_mb
+socrata_iowa_liquor_pipeline,1,20.62,145.9,7.1,1443,6506
+socrata_iowa_liquor_pipeline,2,20.44,146.6,7.2,1468,6511
+socrata_iowa_liquor_pipeline,3,20.4,146.8,7.2,1470,6514
+fill_feature_store,1,7.55,9.4,1.2,1004,65
+fill_feature_store,2,7.53,9.6,1.3,993,65
+fill_feature_store,3,7.6,9.5,1.2,988,65
+train_weekly_sales,1,20.35,70.7,3.5,1608,76
+train_weekly_sales,2,20.21,70.8,3.5,1435,76
+train_weekly_sales,3,20.43,70.6,3.5,1475,76
+predict_weekly_sales,1,4.85,6.5,1.3,663,2
+predict_weekly_sales,2,4.5,6.3,1.4,652,2
+predict_weekly_sales,3,4.77,6.4,1.3,651,2
