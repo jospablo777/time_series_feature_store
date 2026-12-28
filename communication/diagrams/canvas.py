@@ -11,6 +11,7 @@ includes the README on GitHub.
 """
 import html
 import re
+from base64 import b64encode
 from contextlib import contextmanager
 from functools import cache
 from pathlib import Path
@@ -121,6 +122,16 @@ def artwork(folder, name):
     inside = re.search(r"<svg[^>]*>(.*)</svg>", text, re.S).group(1)
     inside = re.sub(r"<title>.*?</title>|<path stroke=\"none\"[^>]*/>", "", inside, flags=re.S)
     return re.sub(r"\s+", " ", inside).strip()
+
+
+@cache
+def embedded(folder, name):
+    """
+    Returns an image as text. A browser doesn't open other files from an SVG that is inside of an
+    <img>, so the image has to travel in it.
+    """
+    data = (HERE / folder / f"{name}.webp").read_bytes()
+    return f"data:image/webp;base64,{b64encode(data).decode()}"
 
 
 class Canvas:
@@ -301,31 +312,15 @@ class Canvas:
         extra += f' fill-opacity="{opacity}"' if opacity else ""
         self.add(f'<path d="{d}" fill="{fill}"{extra}/>')
 
-    def bear(self, x, y, size=100):
+    def bear(self, x, y, height=100):
         """
-        The teddy bear of our workshop of 2025. x, y is the center of its head.
+        The teddy bear of Irasutoya (irasutoya/README.md has the link and the author). x is its center
+        and y is the floor.
         """
-        fur, light, dark = "#B0784A", "#E2B98C", "#3A2618"
-        r = size / 2
-        for side in (-1, 1):
-            self.circle(x + side * r * 0.72, y - r * 0.70, r * 0.36, fur)
-            self.circle(x + side * r * 0.72, y - r * 0.70, r * 0.20, light)
-        self.circle(x, y, r, fur)
-        self.path(
-            f"M{x - r * .46:g} {y + r * .36:g}a{r * .46:g} {r * .37:g} 0 1 0 {r * .92:g} 0"
-            f"a{r * .46:g} {r * .37:g} 0 1 0 {-r * .92:g} 0", light,
-        )
-        for side in (-1, 1):
-            self.circle(x + side * r * 0.40, y - r * 0.14, r * 0.10, dark)
-            self.circle(x + side * r * 0.40 + r * 0.03, y - r * 0.17, r * 0.03, "#FFFFFF")
-        self.path(
-            f"M{x - r * .15:g} {y + r * .17:g}h{r * .30:g}q{r * .03:g} {r * .14:g} {-r * .15:g} {r * .17:g}"
-            f"q{-r * .18:g} {-r * .03:g} {-r * .15:g} {-r * .17:g}z", dark,
-        )
-        self.path(
-            f"M{x:g} {y + r * .32:g}v{r * .10:g}M{x - r * .17:g} {y + r * .44:g}"
-            f"q{r * .08:g} {r * .10:g} {r * .17:g} {-r * .02:g}q{r * .09:g} {r * .12:g} {r * .17:g} {r * .02:g}",
-            stroke=dark, line=max(1.5, size / 45),
+        width = height * 388 / 500
+        self.add(
+            f'<image x="{x - width / 2:g}" y="{y - height:g}" width="{width:g}" height="{height:g}" '
+            f'href="{embedded("irasutoya", "bear")}"/>'
         )
 
     def store(self, x, y, size=100, color="blue"):

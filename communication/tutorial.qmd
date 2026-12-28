@@ -752,12 +752,13 @@ The best way to learn is to break things. These are some ideas, from easy to dif
 - [Forecasting: Principles and Practice](https://otexts.com/fpp3/), by Hyndman and Athanasopoulos. It is free, and its chapter about [the errors of a forecast](https://otexts.com/fpp3/toolbox.html#sec-accuracy) is very clear.
 - [Fundamentals of Data Engineering](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/), by Reis and Housley (2022).
 - [The Rust Programming Language](https://doc.rust-lang.org/book/), by Klabnik, Nichols, and Krycho. We took from this book the way we show the code.
+- Mifune, T. (2013, December 9). [いろいろなテディベアのイラスト]{lang="ja"} [Several teddy bears] [Illustration]. Irasutoya. <https://www.irasutoya.com/2013/12/blog-post_261.html>. The teddy bear of our drawings.
 
 ## Citation and thanks
 
 As always, there is no need to cite, yet it would mean a lot if you did 😃. You can use this code and the structure of this project in your personal or work projects. The code has an [MIT license](https://github.com/jospablo777/time_series_feature_store/blob/main/LICENSE).
 
-We want to thank the people of Data Day for the invitation, everybody who came to the workshop in Monterrey, and the State of Iowa for keeping its data open. And thanks to the people behind DuckDB, Feast, LightGBM, MLflow, and Polars, who share their work with all of us.
+We want to thank the people of Data Day for the invitation, everybody who came to the workshop in Monterrey, and the State of Iowa for keeping its data open. And thanks to the people behind DuckDB, Feast, LightGBM, MLflow, and Polars, who share their work with all of us. The teddy bear is a drawing of [Irasutoya](https://www.irasutoya.com/) ([いらすとや]{lang="ja"}), by Takashi Mifune.
 
 ![Little Mai, author of this tutorial, thinking about the next feature.](img/little-mai.webp){fig-alt="Little Mai, a small white and cream dog, leans on the arm of a sofa, next to the books Fundamentals of Data Engineering and DuckDB in Action." width=420}
 

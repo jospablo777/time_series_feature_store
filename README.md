@@ -213,7 +213,7 @@ If a pipeline stops, the tutorial has [a list of the usual problems](https://jos
 
 ## License
 
-The code has the [MIT license](LICENSE). The fonts, the icons, and the logos of the drawings keep their own licenses, and [this list](communication/README.md#licenses) has all of them. The data belongs to the State of Iowa, which publishes it in the [Iowa Data Hub](https://data.iowa.gov/catalog/dataset/1051) with the license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+The code has the [MIT license](LICENSE). The fonts, the icons, the logos, and the teddy bear of the drawings keep their own licenses, and [this list](communication/README.md#licenses) has all of them. The data belongs to the State of Iowa, which publishes it in the [Iowa Data Hub](https://data.iowa.gov/catalog/dataset/1051) with the license [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
 ## Citation
 

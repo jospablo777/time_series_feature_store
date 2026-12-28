@@ -19,15 +19,6 @@ for part, title in [
     )(lambda c, part=part: system(c, part))
 
 
-def sitting_bear(c, x, y, size):
-    """
-    Our teddy bear, sitting. x is its center and y is the floor.
-    """
-    c.box(x - size * 0.39, y - size * 0.76, size * 0.78, size * 0.78, "#B0784A", radius=round(size * 0.35))
-    c.circle(x, y - size * 0.34, size * 0.23, "#E2B98C")
-    c.bear(x, y - size * 1.1, size)
-
-
 def bottles(c, x, y, size, colors=("coral", "blue", "lavender")):
     """
     A row of bottles. x is the left side and y is the floor.
@@ -59,7 +50,7 @@ def cover(c):
     # The store, with three bottles in its window, and its first customer
     c.store(866, 452, 268, "yellow")
     bottles(c, 792, 534, 36)
-    sitting_bear(c, 717, 588, 74)
+    c.bear(684, 592, 138)
 
 
 @diagram(
@@ -148,7 +139,7 @@ def dag_example(c):
 )
 def part_problem(c):
     c.box(20, 420, 520, 8, "node", radius=4)
-    sitting_bear(c, 190, 420, 150)
+    c.bear(172, 422, 226)
     bottles(c, 330, 420, 92)
     for x, y, radius in [(276, 214, 8), (300, 188, 12)]:
         c.circle(x, y, radius, "coral soft")

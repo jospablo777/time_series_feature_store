@@ -830,6 +830,7 @@ The best way to learn is to break things:
 - [Hidden Technical Debt in Machine Learning Systems](https://papers.nips.cc/paper_files/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html), by Sculley and others (2015)
 - [Forecasting: Principles and Practice](https://otexts.com/fpp3/), by Hyndman and Athanasopoulos. It is free
 - [Fundamentals of Data Engineering](https://www.oreilly.com/library/view/fundamentals-of-data/9781098108298/), by Reis and Housley (2022)
+- The teddy bear: Mifune, T. (2013, December 9). [いろいろなテディベアのイラスト]{lang="ja"} [Several teddy bears] [Illustration]. Irasutoya. <https://www.irasutoya.com/2013/12/blog-post_261.html>
 
 ## Thanks for coming {.part-8 .thanks}
 

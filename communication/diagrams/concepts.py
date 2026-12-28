@@ -20,7 +20,7 @@ CHART_DATA = Path(__file__).parent / "chart_data"
 def feature(c):
     c.box(10, 10, 400, 380, "cream", radius=16)
     c.text(34, 50, "A teddy bear", 22, 650, align="start")
-    c.bear(124, 196, 158)
+    c.bear(119, 308, 190)
     for number, (name, value) in enumerate(
         [("price", "200 pesos"), ("color", "brown"), ("country", "Mexico")]
     ):
