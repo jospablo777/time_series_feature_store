@@ -130,14 +130,14 @@
     "href": "tutorial.html#to-read-more",
     "title": "Building a feature store for time series forecasting with MageML and Feast",
     "section": "To read more",
-    "text": "To read more\n\nThe documentation of Feast, especially its pages about point-in-time joins and on-demand feature views.\nBuilding a data pipeline with MageML, Polars, and DuckDB, our tutorial about the first pipeline.\nHidden Technical Debt in Machine Learning Systems, by Sculley and others (2015). The model of our project is the smallest box for the same reasons.\nForecasting: Principles and Practice, by Hyndman and Athanasopoulos. It is free, and its chapter about the errors of a forecast is very clear.\nFundamentals of Data Engineering, by Reis and Housley (2022).\nThe Rust Programming Language, by Klabnik, Nichols, and Krycho. We took from this book the way we show the code."
+    "text": "To read more\n\nThe documentation of Feast, especially its pages about point-in-time joins and on-demand feature views.\nBuilding a data pipeline with MageML, Polars, and DuckDB, our tutorial about the first pipeline.\nHidden Technical Debt in Machine Learning Systems, by Sculley and others (2015). The model of our project is the smallest box for the same reasons.\nForecasting: Principles and Practice, by Hyndman and Athanasopoulos. It is free, and its chapter about the errors of a forecast is very clear.\nFundamentals of Data Engineering, by Reis and Housley (2022).\nThe Rust Programming Language, by Klabnik, Nichols, and Krycho. We took from this book the way we show the code.\nMifune, T. (2013, December 9). いろいろなテディベアのイラスト [Several teddy bears] [Illustration]. Irasutoya. https://www.irasutoya.com/2013/12/blog-post_261.html. The teddy bear of our drawings."
   },
   {
     "objectID": "tutorial.html#citation-and-thanks",
     "href": "tutorial.html#citation-and-thanks",
     "title": "Building a feature store for time series forecasting with MageML and Feast",
     "section": "Citation and thanks",
-    "text": "Citation and thanks\nAs always, there is no need to cite, yet it would mean a lot if you did 😃. You can use this code and the structure of this project in your personal or work projects. The code has an MIT license.\nWe want to thank the people of Data Day for the invitation, everybody who came to the workshop in Monterrey, and the State of Iowa for keeping its data open. And thanks to the people behind DuckDB, Feast, LightGBM, MLflow, and Polars, who share their work with all of us.\n\n\n\nLittle Mai, author of this tutorial, thinking about the next feature."
+    "text": "Citation and thanks\nAs always, there is no need to cite, yet it would mean a lot if you did 😃. You can use this code and the structure of this project in your personal or work projects. The code has an MIT license.\nWe want to thank the people of Data Day for the invitation, everybody who came to the workshop in Monterrey, and the State of Iowa for keeping its data open. And thanks to the people behind DuckDB, Feast, LightGBM, MLflow, and Polars, who share their work with all of us. The teddy bear is a drawing of Irasutoya (いらすとや), by Takashi Mifune.\n\n\n\nLittle Mai, author of this tutorial, thinking about the next feature."
   },
   {
     "objectID": "tutorial.html#footnotes",
@@ -613,7 +613,7 @@
     "href": "index.html#to-read-more",
     "title": "Building a feature store for time series forecasting",
     "section": "To read more",
-    "text": "To read more\n\nOur tutorial, with everything we didn’t have time for\nThe documentation of Feast, especially the page about point-in-time joins\nBuilding a data pipeline with MageML, Polars, and DuckDB, our tutorial about the first pipeline\nHidden Technical Debt in Machine Learning Systems, by Sculley and others (2015)\nForecasting: Principles and Practice, by Hyndman and Athanasopoulos. It is free\nFundamentals of Data Engineering, by Reis and Housley (2022)"
+    "text": "To read more\n\nOur tutorial, with everything we didn’t have time for\nThe documentation of Feast, especially the page about point-in-time joins\nBuilding a data pipeline with MageML, Polars, and DuckDB, our tutorial about the first pipeline\nHidden Technical Debt in Machine Learning Systems, by Sculley and others (2015)\nForecasting: Principles and Practice, by Hyndman and Athanasopoulos. It is free\nFundamentals of Data Engineering, by Reis and Housley (2022)\nThe teddy bear: Mifune, T. (2013, December 9). いろいろなテディベアのイラスト [Several teddy bears] [Illustration]. Irasutoya. https://www.irasutoya.com/2013/12/blog-post_261.html"
   },
   {
     "objectID": "index.html#thanks-for-coming",
