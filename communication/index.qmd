@@ -1,7 +1,7 @@
 ---
 title: "Building a feature store for time series forecasting"
 subtitle: "with MageML and Feast, on a normal laptop"
-author: "José P. Barrantes and Little Mai"
+author: "José P. Barrantes"
 institute: "[The tutorial](tutorial.html) and [the code](https://github.com/jospablo777/time_series_feature_store) of this workshop"
 date-format: "MMMM YYYY"
 date: last-modified
@@ -844,6 +844,6 @@ As always, there is no need to cite, yet it would mean a lot if you did 😃
 - [José on LinkedIn](https://www.linkedin.com/in/jose-barrantes/)
 :::
 ::: {.column width="54%"}
-![Little Mai, author of this workshop, thinking about the next feature](img/little-mai.webp){fig-alt="Little Mai, a small white and cream dog, leans on the arm of a sofa, next to the books Fundamentals of Data Engineering and DuckDB in Action." .little-mai}
+![Little Mai, thinking about the next feature](img/little-mai.webp){fig-alt="Little Mai, a small white and cream dog, leans on the arm of a sofa, next to the books Fundamentals of Data Engineering and DuckDB in Action." .little-mai}
 :::
 ::::
