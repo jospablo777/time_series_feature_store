@@ -26,3 +26,23 @@ end
 
 local file <close> = assert(io.open(style_sheet, "w"))
 file:write(table.concat(lines, "\n"), "\n")
+
+-- A browser keeps the drawings that it already downloaded. If we change one and its address is the
+-- same, a reader who comes back can still see the old one. So we add a piece of the hash of the file
+-- to the address, like cover-dark.svg?v=1a2b3c4d, and a new drawing always has a new address.
+local versions = {}
+local function with_version(name)
+  if not versions[name] then
+    local image <close> = assert(io.open(site .. "/img/diagrams/" .. name, "rb"))
+    versions[name] = pandoc.utils.sha1(image:read("a")):sub(1, 8)
+  end
+  return "img/diagrams/" .. name .. "?v=" .. versions[name]
+end
+
+for _, name in ipairs({"index.html", "tutorial.html"}) do
+  local html = read(site .. "/" .. name)
+  -- If we render only one page, the other one already has its versions, and we replace them
+  html = html:gsub("(%.svg)%?v=%x+", "%1"):gsub("img/diagrams/([%w%-]+%.svg)", with_version)
+  local page_file <close> = assert(io.open(site .. "/" .. name, "w"))
+  page_file:write(html)
+end
